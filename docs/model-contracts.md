@@ -44,3 +44,6 @@ LoRA 采用“预设即模型”：
 - `z-image-turbo-photoreal-lora`
 
 普通请求不能提交任意 LoRA 文件路径或强度。新增档位必须新建 workflow sidecar。
+
+实际步数、CFG、采样器和 LoRA 分支见
+[模型步数与采样合同](model-step-contract.md)。

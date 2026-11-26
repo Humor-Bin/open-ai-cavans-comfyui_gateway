@@ -67,8 +67,8 @@ qwen_2.5_vl_7b.safetensors
 ```
 
 Qwen Image 通用 4-step Lightning 不直接混入基础文生图。生产目录将它作为独立模型
-`qwen-image-2512-lightning-4step` 验收，并以 `qwen-image-2512-realism-lora` 验证
-Lightning + `Kook_Qwen_V3极致真实` 的组合：
+`qwen-image-2512-lightning-4step` 验收。`qwen-image-2512-realism-lora` 实际使用
+Qwen 基础 50-step、CFG 4 分支，再叠加固定写实 LoRA；Lightning 分支关闭：
 
 ```text
 Qwen-Image-Lightning/Qwen-Image-Lightning-4steps-V1.0.safetensors

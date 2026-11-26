@@ -1,5 +1,25 @@
 # 执行记录
 
+## 2026-11-26：工作流采样步数与 LoRA 分支审计
+
+- 直接从 Gateway API Graph 读取 `KSampler.steps`、`BasicScheduler.steps`、
+  `KSamplerAdvanced` 和 `ManualSigmas`，不按模型名称推断。
+- `h3-t2v-hq`、`h3-i2v-hq` 实际都是 H3 FL2V Turbo 8-step；HQ 与普通模型的差异
+  主要是输出分辨率，不是增加步数。
+- `h3-r2v`、`h3-r2v-audio`、`h3-r2v-multimodal` 为 REF2V Turbo 4-step。
+- `h3-r2v-cinematic` 和 upscaled 使用与 eggs `Original_01` 相同的手动 Sigma，
+  共 10 个采样区间；LoRA 文件名中的 `8step` 不是实际调度器步数。
+- 当前 Cinematic 实际接 REF2V Turbo 4-step LoRA 1.0；eggs `Original_01`
+  接 REF2V Turbo 8-step 768p LoRA 0.75。两者 sigma 相同，但加速 LoRA 配方不同。
+- eggs `Original_03` Qwen 2.1 为 25 步；Krea2 CharacterCard 为主采样 10 步 +
+  细化 5 步；均已按原步骤迁移。
+- `qwen-image-2512-realism-lora` 实际使用基础 Qwen 50-step、CFG 4 分支和
+  写实 LoRA 0.65，Lightning 开关关闭。此前文档写成“Lightning + LoRA”不准确，
+  已修正。
+- 当前 sidecar 不暴露 steps/cfg/sampler/scheduler，用户不能直接选择步数。
+  对比更高步数时应新建候选 workflow，并使用同一 prompt、尺寸和 seed。
+- 完整矩阵见 [模型步数与采样合同](model-step-contract.md)。
+
 ## 2026-11-23：egg AI Canvas 2.2.7 基线审计
 
 审计对象：

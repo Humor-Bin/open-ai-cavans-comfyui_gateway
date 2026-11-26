@@ -41,7 +41,7 @@ ComfyUI 渠道供质量对比；它们不替换默认生产模型。
 | --- | --- | --- |
 | `h3-t2v-hq` | 官方 H3 FL2VA 8-step | 1920×1088、24 fps、5.167 秒、H.264+AAC |
 | `h3-i2v-hq` | 官方 H3 FL2VA 8-step | 1280×736、24 fps、5.167 秒、H.264+AAC |
-| `h3-r2v-cinematic` | Cobijada + Ref2V 8-step + 电影感 LoRA | 1280×736、24 fps、5.167 秒、H.264+AAC |
+| `h3-r2v-cinematic` | Cobijada + Ref2V Turbo 4-step 1.0 + 电影感 LoRA + ManualSigmas 10 区间 | 1280×736、24 fps、5.167 秒、H.264+AAC |
 | `h3-r2v-cinematic-upscaled` | Cinematic + H3 latent 2x | 1728×960、24 fps、5.167 秒、H.264+AAC |
 | `qwen-image-21-t2i-25step` | eggs `Original_03` | 25 步、CFG 1，真实 PNG |
 | `krea2-charactercard-two-pass` | eggs CharacterCard | 纯文生图两阶段 latent 放大，真实 PNG；不接受参考图 |

@@ -161,7 +161,7 @@ Provider：local-comfyui-video
 | 模型 | LoRA | 强度 |
 | --- | --- | --- |
 | `qwen-image-2512-lightning-4step` | `Qwen-Image-Lightning-4steps-V1.0.safetensors` | 1.0 |
-| `qwen-image-2512-realism-lora` | Lightning + `Kook_Qwen_V3极致真实.safetensors` | 1.0 + 0.65 |
+| `qwen-image-2512-realism-lora` | Qwen 50-step 基础分支 + `Kook_Qwen_V3极致真实.safetensors`；Lightning 关闭 | 0.65 |
 | `z-image-turbo-photoreal-lora` | Z-Image 真实皮肤 LoRA | 0.65 |
 
 新增 LoRA 对比档位时创建新的 workflow sidecar，禁止直接修改影策数据库中的节点路径或任意强度。

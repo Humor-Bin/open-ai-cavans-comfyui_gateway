@@ -78,6 +78,7 @@ ComfyUI + 本地模型 + LoRA + workflow sidecar
 - [架构](docs/architecture.md)
 - [协议](docs/protocols.md)
 - [模型与工作流合同](platform/docs/local-comfyui/model-workflow-contract-matrix.md)
+- [模型步数与采样合同](docs/model-step-contract.md)
 - [工作流清单](docs/workflows.md)
 - [部署](docs/deployment.md)
 - [开发与验证](docs/development.md)

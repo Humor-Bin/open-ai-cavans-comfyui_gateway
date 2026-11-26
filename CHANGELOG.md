@@ -9,6 +9,7 @@
 - 新增生产模型目录、Gateway 目录和插件目录快照。
 - 新增离线合同审计、插件打包、镜像构建、源码摘要和综合验证脚本。
 - 新增可安装插件包 `release/yingce-comfyui-gateway.yingce-plugin`。
+- 新增逐工作流步数审计，并修正 Qwen 写实 LoRA 与 H3 HQ 步数说明。
 
 ### 修复
 

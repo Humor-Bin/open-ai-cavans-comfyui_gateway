@@ -22,7 +22,7 @@
 | 模型 ID | 基础工作流 | LoRA 与强度 | 用途 |
 | --- | --- | --- | --- |
 | `qwen-image-2512-lightning-4step` | Qwen Image 2512 | `Qwen-Image-Lightning/Qwen-Image-Lightning-4steps-V1.0.safetensors`，模型强度 `1.0` | 速度/质量对照 |
-| `qwen-image-2512-realism-lora` | Qwen Image 2512 Lightning | Lightning `1.0` + `Qwen/Kook_Qwen_V3极致真实.safetensors`，模型强度 `0.65` | 写实人物与摄影质感 |
+| `qwen-image-2512-realism-lora` | Qwen Image 2512 基础分支 | `Qwen/Kook_Qwen_V3极致真实.safetensors`，模型强度 `0.65`；实际 50 步、CFG 4，Lightning 分支关闭 | 写实人物与摄影质感 |
 | `z-image-turbo-photoreal-lora` | Z-Image Turbo | `Zimage/Zimage真实皮肤(0.4-1.0)skintexturePhotorealisticstylev4.5.safetensors`，模型强度 `0.65` | 皮肤纹理和自然光 |
 
 对应的真实平台任务、耗时和结果资源记录在 `docs/acceptance-results.md`。

@@ -11,8 +11,10 @@ output="$root/SOURCE_MANIFEST.sha256"
     ! -path '*/node_modules/*' \
     ! -path '*/dist/*' \
     ! -path '*/bin/*' \
+    ! -path '*/__pycache__/*' \
     ! -name '.env' \
     ! -name '*.log' \
+    ! -name '*.pyc' \
     ! -name 'SOURCE_MANIFEST.sha256' \
     -print0 |
     LC_ALL=C sort -z |

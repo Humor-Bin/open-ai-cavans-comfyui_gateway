@@ -41,7 +41,7 @@ Gateway 工作流 sidecar 支持两个发布状态：
 | `qwen-image-edit-2511` | Qwen Image Edit 单图编辑 |
 | `qwen-image-edit-2511-multi` | Qwen Image Edit 双图参考编辑 |
 | `qwen-image-2512-lightning-4step` | Lightning 加速/质量对照 |
-| `qwen-image-2512-realism-lora` | Lightning + 固定写实 LoRA |
+| `qwen-image-2512-realism-lora` | Qwen 基础 50 步 + 固定写实 LoRA 0.65 |
 | `flux1-schnell-t2i` | FLUX Schnell 快速文生图 |
 | `flux1-dev-t2i` | FLUX Dev 高质量文生图 |
 | `sdxl-base-t2i` | SDXL 官方基线 |
