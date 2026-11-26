@@ -40,6 +40,8 @@
 | `minimax_h3_lightx2v_v5` / `_15s` | `ref_image_0…8` | 无 | 多图参考。 |
 | `minimax_h3_zm_u30` / `minimax_h3_zm_u24` / `minimax_h3_zm_u08` | `ref_image_0…8` | `ref_audio_0…2` | ZM 多参考视频；`@图片1` 对应 `ref_image_0`。 |
 | `h3-r2v` / `h3-r2v-audio` / `h3-r2v-multimodal` | `ref_image_0…8` | 后两者 `ref_audio_0…2` | 本地 Gateway 短剧工作流；引用契约声明 9 张编号图片。 |
+| `h3-i2v-quality20` / `h3-i2v-first-last-quality20` | 1 张首帧 / 2 张首尾帧 | 无 | 20 步质量档；与普通 I2V、首尾帧使用相同图片槽位。 |
+| `h3-r2v-quality20` / `h3-r2v-audio-quality20` / `h3-r2v-multimodal-quality20` / `h3-r2v-cinematic-quality20` | `ref_image_0…8` | 音频模型发送 `ref_audio_0…2` | 20 步质量档；参考图容量均声明为 9。 |
 | `minimax_h3_z0901` | 无 | 无 | 文生视频（高质量直出）。 |
 | `minimax_h3_z0902` | `ref_image_0…5` | 无 | 六图生视频（多图一致性创作）。 |
 | `minimax_h3_z0903` | `ref_image_0…5` | `ref_audio_0…2` | 六图三音频生视频（高质量音画融合）。 |
@@ -65,7 +67,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "autodl-comfyui",
   "name": "AutoDL ComfyUI 视频与音频",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "author": "影策社区",
   "description": "通过 AutoDL.Art ComfyUI 工作流 API 接入异步视频生成。",
   "permissions": [
@@ -94,18 +96,25 @@
           "dramaTailFrameByModel": {
             "h3-i2v": "omni-first-frame",
             "h3-i2v-hq": "omni-first-frame",
+            "h3-i2v-quality20": "omni-first-frame",
             "wan21-i2v": "omni-first-frame",
             "wan22-i2v": "omni-first-frame"
           },
           "models": {
             "h3-i2v": 1,
             "h3-i2v-hq": 1,
+            "h3-i2v-quality20": 1,
             "h3-i2v-first-last": 2,
+            "h3-i2v-first-last-quality20": 2,
             "h3-r2v": 9,
             "h3-r2v-audio": 9,
             "h3-r2v-multimodal": 9,
             "h3-r2v-cinematic": 9,
             "h3-r2v-cinematic-upscaled": 9,
+            "h3-r2v-quality20": 9,
+            "h3-r2v-audio-quality20": 9,
+            "h3-r2v-multimodal-quality20": 9,
+            "h3-r2v-cinematic-quality20": 9,
             "minimax_h3_zm_u30": 9,
             "minimax_h3_zm_u24": 9,
             "minimax_h3_zm_u08": 9,

@@ -18,9 +18,10 @@ func TestAutoDLSourceDeclaresLocalH3ReferenceContracts(t *testing.T) {
 			Providers []struct {
 				ID              string `json:"id"`
 				VideoReferences *struct {
-					Layout string         `json:"layout"`
-					Token  string         `json:"token"`
-					Models map[string]int `json:"models"`
+					Layout                string            `json:"layout"`
+					Token                 string            `json:"token"`
+					Models                map[string]int    `json:"models"`
+					DramaTailFrameByModel map[string]string `json:"dramaTailFrameByModel"`
 				} `json:"videoReferences"`
 			} `json:"providers"`
 		} `json:"contributes"`
@@ -42,6 +43,21 @@ func TestAutoDLSourceDeclaresLocalH3ReferenceContracts(t *testing.T) {
 			if got := provider.VideoReferences.Models[model]; got != 9 {
 				t.Fatalf("%s reference capacity = %d, want 9", model, got)
 			}
+		}
+		for model, want := range map[string]int{
+			"h3-i2v-quality20":           1,
+			"h3-i2v-first-last-quality20": 2,
+			"h3-r2v-quality20":            9,
+			"h3-r2v-audio-quality20":      9,
+			"h3-r2v-multimodal-quality20": 9,
+			"h3-r2v-cinematic-quality20":  9,
+		} {
+			if got := provider.VideoReferences.Models[model]; got != want {
+				t.Fatalf("%s reference capacity = %d, want %d", model, got, want)
+			}
+		}
+		if got := provider.VideoReferences.DramaTailFrameByModel["h3-i2v-quality20"]; got != "omni-first-frame" {
+			t.Fatalf("h3-i2v-quality20 tail-frame mode = %q", got)
 		}
 		return
 	}

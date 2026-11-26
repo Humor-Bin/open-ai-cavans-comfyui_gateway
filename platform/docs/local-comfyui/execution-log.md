@@ -1,5 +1,25 @@
 # 执行记录
 
+## 2026-11-27：20 步 H3 编号参考图热修复
+
+- 现象：新增 7 个 H3 20 步候选在创作状态中提示“未声明可编号的参考图”。
+- 根因：渠道能力合同正确，但生产内置 `autodl-comfyui` 仍为 2.5.1，
+  `videoReferences.models` 未声明新的 `quality20` 模型 ID。
+- 修复：发布 `autodl-comfyui@2.6.3`，为 I2V、首尾帧、R2V、音色、多模态和
+  Cinematic 20 步档补齐参考容量；`h3-i2v-quality20` 标记为严格首帧续接。
+- 后端本地 H3 图片角色归一化同步覆盖全部 20 步模型，避免 reference_image
+  与 first_frame/last_frame 错位。
+- 回归测试覆盖插件源清单、打包产物和本地 ComfyUI 图片角色。
+
+## 2026-11-26：H3 20 步质量档与创作提交提示修复
+
+- 保留原 4/8 步快档，新增 7 个关闭 Turbo 的 H3 20 步候选。
+- Cinematic 20 步质量档改用基础模型 + 电影感 LoRA + `BasicScheduler(20)`；
+  原 10 区间 `ManualSigmas` 配方保留为独立对照。
+- Gateway 41/41 工作流预检通过，7 个质量档已导入影策本地 GPU 渠道。
+- 创作页提交判定提取为纯函数，单图 I2V、两图 R2V、图+视频多模态和空提示
+  分别显示明确原因，不再把模型缺素材统一显示为“输入创作想法后即可生成”。
+
 ## 2026-11-26：工作流采样步数与 LoRA 分支审计
 
 - 直接从 Gateway API Graph 读取 `KSampler.steps`、`BasicScheduler.steps`、

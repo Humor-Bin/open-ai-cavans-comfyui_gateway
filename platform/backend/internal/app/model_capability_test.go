@@ -175,9 +175,14 @@ func TestLocalComfyUIVideoNormalizesWorkflowImageRoles(t *testing.T) {
 		want  []string
 	}{
 		{model: "h3-i2v", roles: []string{""}, want: []string{"first_frame"}},
+		{model: "h3-i2v-quality20", roles: []string{""}, want: []string{"first_frame"}},
 		{model: "wan21-i2v", roles: []string{"reference_image"}, want: []string{"first_frame"}},
 		{model: "h3-i2v-first-last", roles: []string{"", ""}, want: []string{"first_frame", "last_frame"}},
+		{model: "h3-i2v-first-last-quality20", roles: []string{"", ""}, want: []string{"first_frame", "last_frame"}},
 		{model: "h3-r2v", roles: []string{"", ""}, want: []string{"reference_image", "reference_image"}},
+		{model: "h3-r2v-quality20", roles: []string{"", ""}, want: []string{"reference_image", "reference_image"}},
+		{model: "h3-r2v-audio-quality20", roles: []string{""}, want: []string{"reference_image"}},
+		{model: "h3-r2v-multimodal-quality20", roles: []string{""}, want: []string{"reference_image"}},
 	}
 	for _, test := range tests {
 		t.Run(test.model, func(t *testing.T) {

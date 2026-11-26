@@ -211,11 +211,11 @@ func localComfyUIVideoImageRole(input canvasGenerationInput, index, total int, c
 		return current
 	}
 	switch strings.TrimSpace(input.Config.Model) {
-	case "h3-i2v", "wan21-i2v":
+	case "h3-i2v", "h3-i2v-quality20", "wan21-i2v":
 		if total == 1 {
 			return "first_frame"
 		}
-	case "h3-i2v-first-last":
+	case "h3-i2v-first-last", "h3-i2v-first-last-quality20":
 		if current == "first_frame" || current == "last_frame" {
 			return current
 		}
@@ -225,7 +225,9 @@ func localComfyUIVideoImageRole(input canvasGenerationInput, index, total int, c
 		if index == 1 {
 			return "last_frame"
 		}
-	case "h3-r2v", "h3-r2v-audio", "h3-r2v-multimodal":
+	case "h3-r2v", "h3-r2v-audio", "h3-r2v-multimodal",
+		"h3-r2v-quality20", "h3-r2v-audio-quality20", "h3-r2v-multimodal-quality20",
+		"h3-r2v-cinematic-quality20":
 		return "reference_image"
 	}
 	return current
