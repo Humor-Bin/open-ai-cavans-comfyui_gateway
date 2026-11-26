@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-11-26T14:44:21Z",
+  "schema": 110,
+  "platform": {
+    "backendImage": "open-ai-canvas-backend:server-v1872",
+    "backendImageSha256": "777a342400f7e3b87b04e44a57c401a26737266c9e45c05cafbdbd8105f09482",
+    "webImage": "open-ai-canvas-web:server-v1872",
+    "webImageSha256": "7d395dca461895503b04c0eca19cb657241585fd00a35000126d2776db7492d8",
+    "health": "ready"
+  },
+  "gateway": {
+    "binarySha256": "ae1dba01fa508b9ec2a53a259762f4fbea74615ce7e33e44a439ef71d9478e29",
+    "workflows": 34,
+    "compatible": 34,
+    "production": 25,
+    "candidate": 9
+  },
+  "plugin": {
+    "id": "yingce-comfyui-gateway",
+    "version": "1.0.1",
+    "provider": "local-comfyui-video",
+    "sha256": "99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b"
+  },
+  "catalog": {
+    "mediaModels": 33,
+    "images": 15,
+    "videos": 15,
+    "audios": 3,
+    "unavailable": 0
+  },
+  "referenceVideoAcceptance": {
+    "taskId": "b84b627f548bcc3cb60639afc7c688b6",
+    "resourceId": "443dd8bc6abfdd264973cf497087b8d5",
+    "width": 480,
+    "height": 864,
+    "fps": 24,
+    "durationSeconds": 5.166688,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "bytes": 785075
+  }
+}

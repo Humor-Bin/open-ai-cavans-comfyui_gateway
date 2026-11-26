@@ -1,0 +1,62 @@
+{
+  "title": "Qwen3-TTS 音色设计",
+  "capability": "audio",
+  "operations": [
+    "text_to_speech"
+  ],
+  "pool": "audio",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "1",
+      "input": "text",
+      "name": "朗读文本",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "instructions",
+      "source": "instructions",
+      "node": "1",
+      "input": "instruct",
+      "name": "音色与表演",
+      "type": "textarea",
+      "default": "一个克制、自然、清晰的成年女性声音，语速适中，普通话标准"
+    },
+    {
+      "id": "language",
+      "source": "language",
+      "node": "1",
+      "input": "language",
+      "name": "语言",
+      "type": "select",
+      "default": "Chinese",
+      "options": [
+        "Auto",
+        "Chinese",
+        "English",
+        "Japanese",
+        "Korean",
+        "French",
+        "German",
+        "Spanish",
+        "Portuguese",
+        "Russian",
+        "Italian"
+      ]
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "1",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991,
+      "step": 1,
+      "random_enabled": true
+    }
+  ]
+}

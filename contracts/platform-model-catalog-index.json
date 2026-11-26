@@ -1,0 +1,261 @@
+{
+  "generatedAt": "2026-11-26T14:44:17Z",
+  "source": "production",
+  "channels": [
+    {
+      "id": "CHANNEL_000001",
+      "models": [
+        {
+          "id": "MODEL_000001",
+          "modelKey": "flux1-schnell-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000002",
+          "modelKey": "h3-i2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000003",
+          "modelKey": "h3-i2v-first-last",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000004",
+          "modelKey": "h3-r2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000005",
+          "modelKey": "h3-r2v-audio",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000006",
+          "modelKey": "h3-r2v-multimodal",
+          "capability": "video",
+          "protocol": "local-comfyui-video",
+          "available": true
+        },
+        {
+          "id": "MODEL_000007",
+          "modelKey": "h3-t2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000008",
+          "modelKey": "qwen-image-2512-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000009",
+          "modelKey": "qwen-image-edit-2511",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000010",
+          "modelKey": "qwen-image-edit-2511-multi",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000011",
+          "modelKey": "qwen3-tts-voice-design",
+          "capability": "audio",
+          "protocol": "async-audio",
+          "available": true
+        },
+        {
+          "id": "MODEL_000012",
+          "modelKey": "sdxl-base-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000013",
+          "modelKey": "wan21-i2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000014",
+          "modelKey": "wan21-t2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000015",
+          "modelKey": "flux1-dev-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000016",
+          "modelKey": "krea2-turbo-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000017",
+          "modelKey": "qwen-image-2512-lightning-4step",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000018",
+          "modelKey": "qwen-image-2512-realism-lora",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000019",
+          "modelKey": "qwen3-tts-ryan",
+          "capability": "audio",
+          "protocol": "async-audio",
+          "available": true
+        },
+        {
+          "id": "MODEL_000020",
+          "modelKey": "qwen3-tts-serena",
+          "capability": "audio",
+          "protocol": "async-audio",
+          "available": true
+        },
+        {
+          "id": "MODEL_000021",
+          "modelKey": "sdxl-juggernaut-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000022",
+          "modelKey": "wan22-i2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000023",
+          "modelKey": "wan22-t2v",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000024",
+          "modelKey": "z-image-turbo-photoreal-lora",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000025",
+          "modelKey": "z-image-turbo-t2i",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000072",
+          "modelKey": "video-frame-interpolation-2x",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000073",
+          "modelKey": "h3-i2v-hq",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000074",
+          "modelKey": "h3-r2v-cinematic",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000075",
+          "modelKey": "h3-r2v-cinematic-upscaled",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000076",
+          "modelKey": "h3-t2v-hq",
+          "capability": "video",
+          "protocol": "autodl-comfyui",
+          "available": true
+        },
+        {
+          "id": "MODEL_000077",
+          "modelKey": "image-upscale-omnisr",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000078",
+          "modelKey": "krea2-charactercard-two-pass",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        },
+        {
+          "id": "MODEL_000079",
+          "modelKey": "qwen-image-21-t2i-25step",
+          "capability": "image",
+          "protocol": "openai-image",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "CHANNEL_000003",
+      "models": [
+        {
+          "id": "MODEL_000030",
+          "modelKey": "deepseek-flash",
+          "capability": "text",
+          "protocol": "chat-completion",
+          "available": true
+        },
+        {
+          "id": "MODEL_000031",
+          "modelKey": "deepseek-v4-pro",
+          "capability": "text",
+          "protocol": "chat-completion",
+          "available": true
+        }
+      ]
+    }
+  ]
+}

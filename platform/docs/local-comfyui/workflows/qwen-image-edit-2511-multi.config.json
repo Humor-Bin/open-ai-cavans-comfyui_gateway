@@ -1,0 +1,51 @@
+{
+  "title": "Qwen Image Edit 2511 双图编辑",
+  "capability": "image",
+  "operations": ["image_to_image"],
+  "pool": "image",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "170:151",
+      "input": "prompt",
+      "name": "编辑指令",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "source_image",
+      "source": "image",
+      "role": "reference_image",
+      "order": 0,
+      "node": "41",
+      "input": "image",
+      "name": "源图",
+      "type": "image",
+      "required": true
+    },
+    {
+      "id": "reference_image",
+      "source": "image",
+      "role": "reference_image",
+      "order": 1,
+      "node": "83",
+      "input": "image",
+      "name": "参考图",
+      "type": "image",
+      "required": true
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "170:169",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991,
+      "step": 1,
+      "random_enabled": true
+    }
+  ]
+}

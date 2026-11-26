@@ -1,0 +1,101 @@
+[
+  {
+    "id": "local-comfyui-video",
+    "version": "1.0.1",
+    "name": "影策 ComfyUI Gateway 原生视频",
+    "vendor": "影策自研",
+    "categories": [
+      "video"
+    ],
+    "scopes": [
+      "admin.system-channel",
+      "user.custom-channel",
+      "canvas",
+      "creation",
+      "agent"
+    ],
+    "kind": "generation",
+    "create": "POST /v1/tasks",
+    "poll": "GET /v1/tasks/{task_id}",
+    "contentType": "application/json",
+    "baseUrl": "http://117.50.85.34:8188",
+    "enabled": true,
+    "parameters": [
+      {
+        "name": "model",
+        "type": "string",
+        "required": true,
+        "description": "Gateway 工作流 ID。",
+        "mapping": "workflowId"
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "description": "导演提示词。",
+        "mapping": "prompt"
+      },
+      {
+        "name": "images",
+        "type": "media[]",
+        "description": "参考图、首帧或尾帧，保留 role、order 和槽位语义。",
+        "mapping": "images"
+      },
+      {
+        "name": "videos",
+        "type": "media[]",
+        "description": "参考视频或待处理视频。",
+        "mapping": "videos"
+      },
+      {
+        "name": "audios",
+        "type": "media[]",
+        "description": "参考音频或音色。",
+        "mapping": "audios"
+      },
+      {
+        "name": "duration",
+        "type": "integer",
+        "description": "生成时长，单位秒。",
+        "mapping": "duration"
+      },
+      {
+        "name": "aspectRatio",
+        "type": "string",
+        "description": "画幅比例。",
+        "mapping": "aspectRatio"
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "description": "清晰度档位。",
+        "mapping": "resolution"
+      },
+      {
+        "name": "fps",
+        "type": "number",
+        "description": "目标帧率。",
+        "mapping": "fps"
+      }
+    ],
+    "releases": [
+      {
+        "pluginId": "yingce-comfyui-gateway",
+        "version": "1.0.1",
+        "sha256": "99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b",
+        "current": true,
+        "create": "POST /v1/tasks",
+        "poll": "GET /v1/tasks/{task_id}",
+        "imageParameters": null
+      },
+      {
+        "pluginId": "yingce-comfyui-gateway",
+        "version": "1.0.0",
+        "sha256": "d8236af39be555c59a8e340abd8b3775f79754003bd5d3a52f8d328b797c5d34",
+        "current": false,
+        "create": "POST /v1/tasks",
+        "poll": "GET /v1/tasks/{task_id}",
+        "imageParameters": null
+      }
+    ]
+  }
+]

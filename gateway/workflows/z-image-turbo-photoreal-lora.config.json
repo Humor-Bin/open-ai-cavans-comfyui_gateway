@@ -1,0 +1,57 @@
+{
+  "title": "Z-Image Turbo 写实皮肤 LoRA",
+  "capability": "image",
+  "operations": [
+    "text_to_image"
+  ],
+  "pool": "image",
+  "catalog_status": "production",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "13",
+      "input": "text",
+      "name": "提示词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "width",
+      "source": "width",
+      "node": "15",
+      "input": "width",
+      "name": "宽度",
+      "type": "integer",
+      "default": 1024
+    },
+    {
+      "id": "height",
+      "source": "height",
+      "node": "15",
+      "input": "height",
+      "name": "高度",
+      "type": "integer",
+      "default": 1024
+    },
+    {
+      "id": "count",
+      "source": "count",
+      "node": "15",
+      "input": "batch_size",
+      "name": "数量",
+      "type": "integer",
+      "default": 1
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "17",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    }
+  ],
+  "description": "固定 Z-Image 真实皮肤 LoRA，strength 0.65；适合人物写实、自然皮肤纹理和棚拍光效对比。"
+}

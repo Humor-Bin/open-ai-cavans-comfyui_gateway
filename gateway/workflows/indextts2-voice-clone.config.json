@@ -1,0 +1,50 @@
+{
+  "title": "IndexTTS2 参考音色克隆",
+  "capability": "audio",
+  "operations": [
+    "voice_clone"
+  ],
+  "pool": "audio",
+  "catalog_status": "candidate",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "27",
+      "input": "text",
+      "name": "朗读文本",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "speed",
+      "source": "speed",
+      "node": "27",
+      "input": "speech_speed",
+      "name": "语速",
+      "type": "number",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.05
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "27",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    },
+    {
+      "id": "reference_audio",
+      "source": "audio",
+      "role": "reference_audio",
+      "node": "29",
+      "input": "audio",
+      "name": "参考音色",
+      "type": "audio"
+    }
+  ]
+}

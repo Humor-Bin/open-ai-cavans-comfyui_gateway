@@ -1,0 +1,56 @@
+{
+  "title": "FLUX.1 Dev 文生图",
+  "capability": "image",
+  "operations": [
+    "text_to_image"
+  ],
+  "pool": "image",
+  "catalog_status": "production",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "13",
+      "input": "text",
+      "name": "提示词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "width",
+      "source": "width",
+      "node": "16",
+      "input": "width",
+      "name": "宽度",
+      "type": "integer",
+      "default": 1024
+    },
+    {
+      "id": "height",
+      "source": "height",
+      "node": "16",
+      "input": "height",
+      "name": "高度",
+      "type": "integer",
+      "default": 1024
+    },
+    {
+      "id": "count",
+      "source": "count",
+      "node": "16",
+      "input": "batch_size",
+      "name": "数量",
+      "type": "integer",
+      "default": 1
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "17",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    }
+  ]
+}

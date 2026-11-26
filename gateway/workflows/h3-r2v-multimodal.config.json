@@ -1,0 +1,199 @@
+{
+  "title": "MiniMax H3 图片视频音色多模态参考",
+  "capability": "video",
+  "catalog_status": "production",
+  "operations": [
+    "reference_to_video"
+  ],
+  "pool": "h3-video",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "136",
+      "input": "prompt",
+      "name": "导演提示词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "reference_image",
+      "source": "image",
+      "role": "reference_image",
+      "order": 0,
+      "node": "137",
+      "input": "image",
+      "name": "角色参考图",
+      "type": "image",
+      "required": true
+    },
+    {
+      "id": "reference_image_2",
+      "source": "image",
+      "role": "reference_image",
+      "order": 1,
+      "node": "160",
+      "input": "image",
+      "name": "参考图 2",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_3",
+      "source": "image",
+      "role": "reference_image",
+      "order": 2,
+      "node": "161",
+      "input": "image",
+      "name": "参考图 3",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_4",
+      "source": "image",
+      "role": "reference_image",
+      "order": 3,
+      "node": "162",
+      "input": "image",
+      "name": "参考图 4",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_5",
+      "source": "image",
+      "role": "reference_image",
+      "order": 4,
+      "node": "163",
+      "input": "image",
+      "name": "参考图 5",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_6",
+      "source": "image",
+      "role": "reference_image",
+      "order": 5,
+      "node": "164",
+      "input": "image",
+      "name": "参考图 6",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_7",
+      "source": "image",
+      "role": "reference_image",
+      "order": 6,
+      "node": "165",
+      "input": "image",
+      "name": "参考图 7",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_8",
+      "source": "image",
+      "role": "reference_image",
+      "order": 7,
+      "node": "166",
+      "input": "image",
+      "name": "参考图 8",
+      "type": "image"
+    },
+    {
+      "id": "reference_image_9",
+      "source": "image",
+      "role": "reference_image",
+      "order": 8,
+      "node": "167",
+      "input": "image",
+      "name": "参考图 9",
+      "type": "image"
+    },
+    {
+      "id": "reference_video",
+      "source": "video",
+      "role": "reference_video",
+      "order": 0,
+      "node": "150",
+      "input": "file",
+      "name": "参考视频",
+      "type": "video",
+      "required": true
+    },
+    {
+      "id": "reference_audio",
+      "source": "audio",
+      "role": "reference_audio",
+      "order": 0,
+      "node": "152",
+      "input": "audio",
+      "name": "参考音色",
+      "type": "audio"
+    },
+    {
+      "id": "aspect_ratio",
+      "source": "aspect_ratio",
+      "node": "115",
+      "input": "aspect_ratio",
+      "name": "画面比例",
+      "type": "select",
+      "default": "9:16 (Portrait Widescreen)",
+      "options": [
+        "1:1 (Square)",
+        "2:3 (Portrait Photo)",
+        "3:2 (Photo)",
+        "3:4 (Portrait Standard)",
+        "4:3 (Standard)",
+        "9:16 (Portrait Widescreen)",
+        "16:9 (Widescreen)",
+        "21:9 (Ultrawide)"
+      ]
+    },
+    {
+      "id": "resolution",
+      "source": "resolution",
+      "node": "115",
+      "input": "megapixels",
+      "name": "目标画质（百万像素）",
+      "type": "number",
+      "default": 0.4,
+      "min": 0.4,
+      "max": 0.4,
+      "step": 0.1
+    },
+    {
+      "id": "duration",
+      "source": "duration",
+      "node": "132",
+      "input": "value",
+      "name": "时长（秒）",
+      "type": "number",
+      "default": 5,
+      "min": 5,
+      "max": 15,
+      "step": 1
+    },
+    {
+      "id": "fps",
+      "source": "fps",
+      "node": "130",
+      "input": "fps",
+      "name": "帧率",
+      "type": "number",
+      "default": 24,
+      "min": 24,
+      "max": 24,
+      "step": 1
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "129",
+      "input": "noise_seed",
+      "name": "种子",
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991,
+      "step": 1,
+      "random_enabled": true
+    }
+  ]
+}

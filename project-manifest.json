@@ -1,0 +1,49 @@
+{
+  "name": "yingce-local-comfyui",
+  "version": "2026.11.26.1",
+  "generatedFor": "独立维护的影策本地 ComfyUI 生成平台",
+  "upstream": {
+    "platform": {
+      "repository": "https://github.com/ddcat-ai/open-ai-canvas",
+      "sourceVersionFile": "v1.8.6",
+      "productionReleaseLabel": "v1.8.7.2",
+      "sourceGitMetadataAvailable": false
+    },
+    "gateway": {
+      "repository": "independent local project",
+      "versionFile": "0.1.0",
+      "sourceGitMetadataAvailable": false
+    }
+  },
+  "components": {
+    "platform": {
+      "path": "platform",
+      "runtime": "Go + React + PostgreSQL + Redis + yingce-agent"
+    },
+    "gateway": {
+      "path": "gateway",
+      "runtime": "Go"
+    },
+    "nativePlugin": {
+      "path": "gateway/integrations/yingce-comfyui-gateway",
+      "id": "yingce-comfyui-gateway",
+      "version": "1.0.1",
+      "provider": "local-comfyui-video"
+    }
+  },
+  "production": {
+    "schema": 110,
+    "gatewayWorkflows": 34,
+    "gatewayCompatible": 34,
+    "gatewayProduction": 25,
+    "gatewayCandidate": 9,
+    "platformMediaModels": 33,
+    "images": 15,
+    "videos": 15,
+    "audios": 3,
+    "pluginSha256": "99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b",
+    "gatewayBinarySha256": "ae1dba01fa508b9ec2a53a259762f4fbea74615ce7e33e44a439ef71d9478e29",
+    "backendImageSha256": "777a342400f7e3b87b04e44a57c401a26737266c9e45c05cafbdbd8105f09482",
+    "webImageSha256": "7d395dca461895503b04c0eca19cb657241585fd00a35000126d2776db7492d8"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "image-upscale-omnisr",
+  "title": "图片放大 OmniSR x4",
+  "capability": "image",
+  "protocol": "local-comfyui-image",
+  "operations": [
+    "image_to_image"
+  ],
+  "pool": "image",
+  "catalog_status": "candidate",
+  "fields": [
+    {
+      "id": "image",
+      "source": "image",
+      "role": "reference_image",
+      "node": "1",
+      "input": "image",
+      "name": "源图",
+      "type": "image",
+      "required": true
+    }
+  ]
+}

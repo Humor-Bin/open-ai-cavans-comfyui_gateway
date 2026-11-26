@@ -1,0 +1,1852 @@
+{
+  "apiVersion": "yingce.plugin/v2",
+  "id": "compshare-minimax-h3",
+  "name": "Compshare MiniMax H3",
+  "version": "0.1.0",
+  "author": "影策",
+  "description": "优云智算 Compshare MiniMax H3 视频、MiniMax-H3-Image 图片和 IndexTTS 语音独立协议插件。",
+  "documentation": "# Compshare MiniMax H3\n\n优云智算（Compshare）MiniMax H3 模块的独立协议插件，包含视频、图片和 IndexTTS 语音三个 Provider。\n\n## 配置\n\n| 配置 | 值 |\n| --- | --- |\n| Base URL | `https://cp.compshare.cn` |\n| 鉴权 | `Authorization: Bearer <API_KEY>` |\n| API Key | 视频工作台创建的 `sk-ml-` 模型 API Key |\n| 视频模型 | `MiniMax-H3`、`minimax-h3-lite` |\n| 图片模型 | `MiniMax-H3-Image` |\n| 语音模型 | `indextts2.5`、`indextts2` |\n\n该模块 API Key 与其他优云智算控制台密钥不通用。完整字段和当前宿主边界见 [docs/interface.md](docs/interface.md)。\n\n## 当前可执行范围\n\n- 视频：文生视频、首尾帧、参考图片、参考视频、参考音频、4-30 秒、480P/768P/1080P/2K/4K、查询和取消。\n- 图片：MiniMax-H3-Image 文生图、1K/2K/4K、提示词优化开关、查询和取消。\n- 语音：IndexTTS 2.5 / IndexTTS2 文本朗读，使用预设或已有自定义 `voice_id`，查询和取消。\n\n## 当前宿主缺口\n\n当前声明式宿主只支持单次素材上传，而 Compshare 图片参考图和语音参考音频需要：\n\n```text\n获取上传地址 → PUT 上传原始文件 → 登记素材 → 使用 asset_id 创建任务\n```\n\n因此本版本会明确拒绝图片参考图、语音参考音频和 `voice.source=asset`，不会静默丢弃素材后继续生成。\n\n插件独立维护在 `plugin-packages/compshare-minimax-h3/`，构建产物为 `plugin-packages/compshare-minimax-h3.yingce-plugin`。真实付费调用需要接入者在测试渠道中完成。\n\n---\n\n# Compshare MiniMax H3 接口字段\n\n## 协议身份\n\n- 插件 ID：`compshare-minimax-h3`\n- Provider：\n  - `compshare-h3-video`：视频\n  - `compshare-h3-image`：图片\n  - `compshare-indextts`：语音\n- 默认 Base URL：`https://cp.compshare.cn`\n- 鉴权：Bearer，密钥字段为 `apiKey`\n- 密钥要求：使用 MiniMax H3 视频工作台生成的 `sk-ml-` 模型 API Key\n\n## 视频\n\n### 生命周期\n\n| 功能 | 方法 | 路径 |\n| --- | --- | --- |\n| 创建 | POST | `/minimax/v2/video_generation` |\n| 查询 | GET | `/minimax/v2/query/video_generation/{{taskId}}` |\n| 取消 | DELETE | `/minimax/v2/video_generation/{{taskId}}` |\n\n创建请求可带 `Idempotency-Key`。插件映射宿主生成的请求幂等键，并允许宿主对暂时性失败按原键重试。\n\n### 统一字段\n\n| 字段 | 上游映射 | 说明 |\n| --- | --- | --- |\n| `model` | `model` | `MiniMax-H3` 或别名 `minimax-h3-lite` |\n| `prompt` | `content[type=text].text` | 纯文生视频必须非空；纯素材模式可省略 |\n| `images` | `content[type=image_url]` | 保留 `first_frame`、`last_frame`、`reference_image` |\n| `videos` | `content[type=video_url]` | 默认 `reference_video` |\n| `audios` | `content[type=audio_url]` | 默认 `reference_audio` |\n| `duration` | `duration` | 4-30 秒整数 |\n| `resolution` | `resolution` | `480P`、`768P`、`1080P`、`2K`、`4K` |\n| `aspectRatio` | `ratio` | 见下方比例表 |\n| `generateAudio` | `mute_audio` | `false` 映射为 `mute_audio=true` |\n| `watermark` | `aigc_watermark` | AIGC 水印 |\n| `providerOptions.compshare-h3-video.use_context_ir` | `use_context_ir` | 默认 false，开启后产生上游额外费用 |\n| `providerOptions.compshare-h3-video.skill_id` | `skill_id` | 必须与 `use_context_ir=true` 一起使用 |\n\n比例支持：`adaptive`、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。\n\n### 输入限制\n\n- 图片最多 9 张；视频、音频各最多 3 个。\n- 图片、视频、音频合计最多 12 个。\n- 首帧、尾帧各最多 1 张；尾帧可以单独使用。\n- 首尾帧不能与普通参考图片、参考视频或参考音频混用。\n- 图片单张 30 MiB；视频单个 50 MiB；音频单个 15 MiB。\n- 参考视频、参考音频每段及同类合计均应在 2-15.08 秒内。\n- 图片宽高 256-5760 像素，宽高比 0.4-2.5。\n- Data URL 请求体总大小不超过 72 MiB。\n- 媒体可使用公网 HTTP(S) URL 或 Data URL；需要 Cookie、登录或额外请求头的地址不可用。\n\n### 素材标签\n\n- 参考图片：`<Picture 1>`、`<Picture 2>`。\n- 参考视频：`<Video 1>`、`<Video 2>`。\n- 参考音频：`<Audio 1>`、`<Audio 2>`。\n\n标签按同类素材的 `order` 编号。插件只负责有序发送素材，不自动改写提示词中的编号。\n\n### 状态和结果\n\n- `scheduled`、`moderating`、`queued`：pending\n- `running`：processing\n- `succeeded`：succeeded\n- `failed`、`blocked`：failed\n- `cancelled`：cancelled\n\n成功结果从 `task.content.url` 提取，并保留 `task.usage`。超分失败时上游可能交付 768P 原片，`task.resolution` 表示实际交付档位。\n\n## 图片\n\n### 生命周期\n\n| 功能 | 方法 | 路径 |\n| --- | --- | --- |\n| 查询配置 | GET | `/image/v1/config?model=MiniMax-H3-Image` |\n| 创建 | POST | `/image/v1/tasks` |\n| 查询 | GET | `/image/v1/tasks/{{taskId}}` |\n| 取消 | POST | `/image/v1/tasks/{{taskId}}/cancel` |\n| 删除 | DELETE | `/image/v1/tasks/{{taskId}}` |\n| 获取参考图上传地址 | POST | `/image/v1/upload_urls` |\n| 登记参考图素材 | POST | `/image/v1/assets` |\n\n生成插件执行创建、查询和取消。配置、上传、登记和删除属于管理或素材前置接口，不在当前生成适配器内。\n\n### 创建字段\n\n| 字段 | 上游映射 | 说明 |\n| --- | --- | --- |\n| `model` | `model` | 固定 `MiniMax-H3-Image` |\n| `prompt` | `prompt` | 1-7000 Unicode 字符 |\n| `aspectRatio` | `aspect_ratio` | 官方 10 种比例 |\n| `resolution` | `resolution` | `1K`、`2K`、`4K`，默认 1K |\n| `providerOptions.compshare-h3-image.optimize_prompt` | `optimize_prompt` | 默认 false |\n\n比例：`21:9`、`16:9`、`5:4`、`4:3`、`3:2`、`1:1`、`2:3`、`3:4`、`4:5`、`9:16`。\n\n创建必须带 `Idempotency-Key`。每次上游任务只生成一张 PNG；多张由宿主拆成多个任务。\n\n### 当前不执行\n\n图片参考图必须使用 `reference_images[].asset_id`，需要三段式素材上传。本插件版本明确拒绝 `request.images`，错误信息会指向 `assetUpload` 宿主能力缺口。\n\n### 状态和结果\n\n- `queued`、`moderating`、`prompt_queued`、`prompt_optimizing`：pending\n- `running`、`generating`：processing\n- `succeeded`：succeeded\n- `failed`、`blocked`：failed\n- `cancelled`：cancelled\n\n成功结果从 `task.output_url` 提取，并保留 `point_cost`、`point_status`、`output_size` 等用量字段。\n\n## 语音\n\n### 生命周期\n\n| 功能 | 方法 | 路径 |\n| --- | --- | --- |\n| 创建 | POST | `/audio/v1/speech/jobs` |\n| 查询 | GET | `/audio/v1/speech/jobs/{{taskId}}` |\n| 取消 | POST | `/audio/v1/speech/jobs/{{taskId}}/cancel` |\n| 删除 | DELETE | `/audio/v1/speech/jobs/{{taskId}}` |\n| 查询音色 | GET | `/audio/v1/voices` |\n| 参考音频上传地址 | POST | `/audio/v1/upload_urls` |\n| 登记参考音频 | POST | `/audio/v1/assets` |\n| 创建自定义音色 | POST | `/audio/v1/voices` |\n| 删除自定义音色 | DELETE | `/audio/v1/voices/{voice_id}` |\n| 查询计价与余额 | GET | `/audio/v1/pricing` |\n\n### 创建字段\n\n| 字段 | 上游映射 | 说明 |\n| --- | --- | --- |\n| `model` | `model` | `indextts2.5` 或 `indextts2` |\n| `prompt` | `text` | 最多 2000 Unicode 字符 |\n| `providerOptions.compshare-indextts.voice_source` | `voice.source` | `preset` 或 `custom`，默认 `preset` |\n| `extra.audioVoice` 或 `providerOptions.compshare-indextts.voice_id` | `voice.voice_id` | 必须是有效的 Compshare voice ID |\n| `extra.audioLanguage` | `language` | 默认 `ZH` |\n| `extra.audioSpeed` | `speed` | 0.5-2.0；0 或空值按 1 处理 |\n| `extra.audioInstructions` | `emotion_description` | 非空时关闭自动情绪 |\n| `providerOptions.compshare-indextts.auto_emotion` | `auto_emotion` | 默认 true |\n| `providerOptions.compshare-indextts.emotion_strength` | `emotion_strength` | 0-1 |\n| `providerOptions.compshare-indextts.emotion_audio_asset_id` | `emotion_audio_asset_id` | 需要素材上传能力 |\n| `providerOptions.compshare-indextts.emotion_vector` | `emotion_vector` | 8 维数组 |\n| `providerOptions.compshare-indextts.emotion_vector_mode` | `emotion_vector_mode` | `single` 或 `mixed` |\n| `providerOptions.compshare-indextts.pronunciations` | `pronunciations` | 最多 100 条 |\n\n语言：\n\n- `indextts2.5`：`ZH`、`EN`、`JA`、`ES`、`AR`\n- `indextts2`：`ZH`、`EN`\n\n创建必须带 `Idempotency-Key`。结果固定为 WAV。\n\n### 当前不执行\n\n参考音频、情绪参考录音、自定义音色创建和 `voice.source=asset` 都需要先获取上传地址、PUT 文件并登记素材。本插件版本明确拒绝 `request.audios` 和 `voice_source=asset`。\n\n调用者仍可直接填写当前组织已有的 preset 或 custom `voice_id`。音色目录接口不包含在声明式生成适配器内。\n\n### 状态和结果\n\n- `queued`：pending\n- `generating`：processing\n- `succeeded`：succeeded\n- `failed`：failed\n- `cancelled`：cancelled\n\n成功结果从 `task.output_url` 提取，并保留正文计费字符数、任务积分、任务模型和输出大小。\n\n## 错误\n\n- 鉴权失败通常返回 HTTP 401。\n- 参数错误通常返回 HTTP 400。\n- 下游连接或响应解析失败可能返回 HTTP 502。\n- 下游业务错误可能以 HTTP 200 返回非零 `RetCode`；插件按失败处理。\n- 内容审核拦截映射为 Host failed，并尽量透传 `task.error.message` 或 `error_message`。\n\n## 计费\n\nCompshare 使用组织积分余额；Open AI Canvas 使用宿主自己的模型价格与账务。插件只保留上游 `point_cost`、`point_status`、usage 供核对，不改写宿主价格。\n\n## 官方接口\n\n- [视频任务 API](https://www.compshare.cn/docs/minimax-h3/api/minimax-h3-video-api)\n- [MiniMax-H3-Image API](https://www.compshare.cn/docs/minimax-h3/api/minimax-h3-image-api)\n- [IndexTTS 2.5 API](https://www.compshare.cn/docs/minimax-h3/api/text-to-speech-api)\n- [IndexTTS2 API](https://www.compshare.cn/docs/minimax-h3/api/indextts2-api)\n\n<!-- YINGCE_MANIFEST_CONTRACT_START -->\n## Manifest 完整接口定义\n\n以下 JSON 与插件包内实际 `manifest.json` 逐字段一致，覆盖插件身份、权限、配置、鉴权、参数、校验、创建、Agent、查询、取消、结果下载、响应和 Agent 响应映射。`documentation` 字段的值就是当前完整文档；为避免文档在自身内部无限递归，JSON 中仅用等义占位文本表示正文。\n\n```json\n{\n  \"apiVersion\": \"yingce.plugin/v2\",\n  \"id\": \"compshare-minimax-h3\",\n  \"name\": \"Compshare MiniMax H3\",\n  \"version\": \"0.1.0\",\n  \"author\": \"影策\",\n  \"description\": \"优云智算 Compshare MiniMax H3 视频、MiniMax-H3-Image 图片和 IndexTTS 语音独立协议插件。\",\n  \"documentation\": \"<当前插件的完整 documentation，由 README.md 与 docs/interface.md 拼接而成；为避免 JSON 递归，此处不重复展开正文。>\",\n  \"permissions\": [\n    \"generation.run\",\n    \"media.read\"\n  ],\n  \"configuration\": {\n    \"fields\": [\n      {\n        \"name\": \"apiKey\",\n        \"type\": \"secret\",\n        \"label\": \"MiniMax H3 模块 API Key\",\n        \"required\": true,\n        \"description\": \"使用视频工作台生成的 sk-ml- API Key。\"\n      }\n    ]\n  },\n  \"contributes\": {\n    \"providers\": [\n      {\n        \"id\": \"compshare-h3-video\",\n        \"label\": \"Compshare MiniMax H3 Video\",\n        \"capabilities\": [\n          \"video\"\n        ],\n        \"scopes\": [\n          \"admin.system-channel\",\n          \"user.custom-channel\",\n          \"canvas\",\n          \"creation\",\n          \"agent\"\n        ],\n        \"baseUrl\": \"https://cp.compshare.cn\",\n        \"requiresPublicMediaUrls\": false,\n        \"idempotentCreate\": true,\n        \"auth\": {\n          \"type\": \"bearer\",\n          \"field\": \"apiKey\"\n        },\n        \"parameters\": [\n          {\n            \"name\": \"model\",\n            \"type\": \"string\",\n            \"required\": true,\n            \"mapping\": \"model\",\n            \"description\": \"MiniMax-H3 或兼容别名 minimax-h3-lite。\"\n          },\n          {\n            \"name\": \"prompt\",\n            \"type\": \"string\",\n            \"mapping\": \"content[type=text].text\",\n            \"description\": \"纯文生视频必填；纯素材模式可省略。\"\n          },\n          {\n            \"name\": \"images\",\n            \"type\": \"media[]\",\n            \"mapping\": \"content[type=image_url]\",\n            \"description\": \"首帧、尾帧或参考图，按显式 role 和 order 发送。\"\n          },\n          {\n            \"name\": \"videos\",\n            \"type\": \"media[]\",\n            \"mapping\": \"content[type=video_url]\",\n            \"description\": \"参考视频，默认 role=reference_video。\"\n          },\n          {\n            \"name\": \"audios\",\n            \"type\": \"media[]\",\n            \"mapping\": \"content[type=audio_url]\",\n            \"description\": \"参考音频，默认 role=reference_audio。\"\n          },\n          {\n            \"name\": \"duration\",\n            \"type\": \"integer\",\n            \"values\": [\n              \"4\",\n              \"5\",\n              \"6\",\n              \"7\",\n              \"8\",\n              \"9\",\n              \"10\",\n              \"11\",\n              \"12\",\n              \"13\",\n              \"14\",\n              \"15\",\n              \"16\",\n              \"17\",\n              \"18\",\n              \"19\",\n              \"20\",\n              \"21\",\n              \"22\",\n              \"23\",\n              \"24\",\n              \"25\",\n              \"26\",\n              \"27\",\n              \"28\",\n              \"29\",\n              \"30\"\n            ],\n            \"mapping\": \"duration\",\n            \"description\": \"4-30 秒整数，默认 5。\"\n          },\n          {\n            \"name\": \"resolution\",\n            \"type\": \"string\",\n            \"values\": [\n              \"480P\",\n              \"768P\",\n              \"1080P\",\n              \"2K\",\n              \"4K\"\n            ],\n            \"mapping\": \"resolution\",\n            \"description\": \"区分大小写，默认 768P。\"\n          },\n          {\n            \"name\": \"aspectRatio\",\n            \"type\": \"string\",\n            \"values\": [\n              \"adaptive\",\n              \"21:9\",\n              \"16:9\",\n              \"4:3\",\n              \"1:1\",\n              \"3:4\",\n              \"9:16\"\n            ],\n            \"mapping\": \"ratio\",\n            \"description\": \"默认 16:9。\"\n          },\n          {\n            \"name\": \"generateAudio\",\n            \"type\": \"boolean\",\n            \"mapping\": \"mute_audio\",\n            \"description\": \"false 映射为 mute_audio=true。\"\n          },\n          {\n            \"name\": \"watermark\",\n            \"type\": \"boolean\",\n            \"mapping\": \"aigc_watermark\",\n            \"description\": \"AIGC 水印。\"\n          },\n          {\n            \"name\": \"use_context_ir\",\n            \"type\": \"boolean\",\n            \"mapping\": \"use_context_ir\",\n            \"description\": \"providerOptions.compshare-h3-video.use_context_ir，默认 false。\"\n          },\n          {\n            \"name\": \"skill_id\",\n            \"type\": \"string\",\n            \"mapping\": \"skill_id\",\n            \"description\": \"providerOptions.compshare-h3-video.skill_id。\"\n          }\n        ],\n        \"validations\": [\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$ref\": \"request.model\"\n                },\n                [\n                  \"MiniMax-H3\",\n                  \"minimax-h3-lite\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare H3 视频仅支持 MiniMax-H3 或 minimax-h3-lite\"\n          },\n          {\n            \"assert\": {\n              \"$or\": [\n                {\n                  \"$gt\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.prompt\"\n                        }\n                      }\n                    },\n                    0\n                  ]\n                },\n                {\n                  \"$gt\": [\n                    {\n                      \"$add\": [\n                        {\n                          \"$len\": {\n                            \"$ref\": \"request.images\"\n                          }\n                        },\n                        {\n                          \"$len\": {\n                            \"$ref\": \"request.videos\"\n                          }\n                        },\n                        {\n                          \"$len\": {\n                            \"$ref\": \"request.audios\"\n                          }\n                        }\n                      ]\n                    },\n                    0\n                  ]\n                }\n              ]\n            },\n            \"message\": \"Compshare H3 纯文生视频必须提供非空提示词\"\n          },\n          {\n            \"assert\": {\n              \"$lte\": [\n                {\n                  \"$len\": {\n                    \"$ref\": \"request.images\"\n                  }\n                },\n                9\n              ]\n            },\n            \"message\": \"Compshare H3 最多支持 9 张图片\"\n          },\n          {\n            \"assert\": {\n              \"$lte\": [\n                {\n                  \"$len\": {\n                    \"$ref\": \"request.videos\"\n                  }\n                },\n                3\n              ]\n            },\n            \"message\": \"Compshare H3 最多支持 3 个参考视频\"\n          },\n          {\n            \"assert\": {\n              \"$lte\": [\n                {\n                  \"$len\": {\n                    \"$ref\": \"request.audios\"\n                  }\n                },\n                3\n              ]\n            },\n            \"message\": \"Compshare H3 最多支持 3 个参考音频\"\n          },\n          {\n            \"assert\": {\n              \"$lte\": [\n                {\n                  \"$add\": [\n                    {\n                      \"$len\": {\n                        \"$ref\": \"request.images\"\n                      }\n                    },\n                    {\n                      \"$len\": {\n                        \"$ref\": \"request.videos\"\n                      }\n                    },\n                    {\n                      \"$len\": {\n                        \"$ref\": \"request.audios\"\n                      }\n                    }\n                  ]\n                },\n                12\n              ]\n            },\n            \"message\": \"Compshare H3 图片、视频和音频合计最多 12 个\"\n          },\n          {\n            \"assert\": {\n              \"$lte\": [\n                {\n                  \"$len\": {\n                    \"$filter\": {\n                      \"from\": {\n                        \"$ref\": \"request.images\"\n                      },\n                      \"as\": \"media\",\n                      \"where\": {\n                        \"$eq\": [\n                          {\n                            \"$ref\": \"media.role\"\n                          },\n                          \"first_frame\"\n                        ]\n                      }\n                    }\n                  }\n                },\n                1\n              ]\n            },\n            \"message\": \"Compshare H3 最多只能有一个首帧\"\n          },\n          {\n            \"assert\": {\n              \"$lte\": [\n                {\n                  \"$len\": {\n                    \"$filter\": {\n                      \"from\": {\n                        \"$ref\": \"request.images\"\n                      },\n                      \"as\": \"media\",\n                      \"where\": {\n                        \"$eq\": [\n                          {\n                            \"$ref\": \"media.role\"\n                          },\n                          \"last_frame\"\n                        ]\n                      }\n                    }\n                  }\n                },\n                1\n              ]\n            },\n            \"message\": \"Compshare H3 最多只能有一个尾帧\"\n          },\n          {\n            \"assert\": {\n              \"$not\": {\n                \"$and\": [\n                  {\n                    \"$gt\": [\n                      {\n                        \"$len\": {\n                          \"$filter\": {\n                            \"from\": {\n                              \"$ref\": \"request.images\"\n                            },\n                            \"as\": \"media\",\n                            \"where\": {\n                              \"$in\": [\n                                {\n                                  \"$ref\": \"media.role\"\n                                },\n                                [\n                                  \"first_frame\",\n                                  \"last_frame\"\n                                ]\n                              ]\n                            }\n                          }\n                        }\n                      },\n                      0\n                    ]\n                  },\n                  {\n                    \"$or\": [\n                      {\n                        \"$gt\": [\n                          {\n                            \"$len\": {\n                              \"$filter\": {\n                                \"from\": {\n                                  \"$ref\": \"request.images\"\n                                },\n                                \"as\": \"media\",\n                                \"where\": {\n                                  \"$eq\": [\n                                    {\n                                      \"$ref\": \"media.role\"\n                                    },\n                                    \"reference_image\"\n                                  ]\n                                }\n                              }\n                            }\n                          },\n                          0\n                        ]\n                      },\n                      {\n                        \"$gt\": [\n                          {\n                            \"$len\": {\n                              \"$ref\": \"request.videos\"\n                            }\n                          },\n                          0\n                        ]\n                      },\n                      {\n                        \"$gt\": [\n                          {\n                            \"$len\": {\n                              \"$ref\": \"request.audios\"\n                            }\n                          },\n                          0\n                        ]\n                      }\n                    ]\n                  }\n                ]\n              }\n            },\n            \"message\": \"Compshare H3 首尾帧不能与参考图片、参考视频或参考音频混用\"\n          },\n          {\n            \"assert\": {\n              \"$and\": [\n                {\n                  \"$gte\": [\n                    {\n                      \"$ref\": \"request.duration\"\n                    },\n                    4\n                  ]\n                },\n                {\n                  \"$lte\": [\n                    {\n                      \"$ref\": \"request.duration\"\n                    },\n                    30\n                  ]\n                }\n              ]\n            },\n            \"message\": \"Compshare H3 duration 必须在 4-30 秒之间\"\n          },\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$ref\": \"request.resolution\"\n                },\n                [\n                  \"\",\n                  \"480P\",\n                  \"768P\",\n                  \"1080P\",\n                  \"2K\",\n                  \"4K\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare H3 resolution 仅支持 480P、768P、1080P、2K、4K\"\n          },\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$ref\": \"request.aspectRatio\"\n                },\n                [\n                  \"\",\n                  \"adaptive\",\n                  \"21:9\",\n                  \"16:9\",\n                  \"4:3\",\n                  \"1:1\",\n                  \"3:4\",\n                  \"9:16\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare H3 ratio 不受支持\"\n          },\n          {\n            \"assert\": {\n              \"$eq\": [\n                {\n                  \"$len\": {\n                    \"$filter\": {\n                      \"from\": {\n                        \"$ref\": \"request.images\"\n                      },\n                      \"as\": \"media\",\n                      \"where\": {\n                        \"$gt\": [\n                          {\n                            \"$ref\": \"media.metadata.bytes\"\n                          },\n                          31457280\n                        ]\n                      }\n                    }\n                  }\n                },\n                0\n              ]\n            },\n            \"message\": \"Compshare H3 单张图片不能超过 30 MiB\"\n          },\n          {\n            \"assert\": {\n              \"$eq\": [\n                {\n                  \"$len\": {\n                    \"$filter\": {\n                      \"from\": {\n                        \"$ref\": \"request.videos\"\n                      },\n                      \"as\": \"media\",\n                      \"where\": {\n                        \"$gt\": [\n                          {\n                            \"$ref\": \"media.metadata.bytes\"\n                          },\n                          52428800\n                        ]\n                      }\n                    }\n                  }\n                },\n                0\n              ]\n            },\n            \"message\": \"Compshare H3 单个参考视频不能超过 50 MiB\"\n          },\n          {\n            \"assert\": {\n              \"$eq\": [\n                {\n                  \"$len\": {\n                    \"$filter\": {\n                      \"from\": {\n                        \"$ref\": \"request.audios\"\n                      },\n                      \"as\": \"media\",\n                      \"where\": {\n                        \"$gt\": [\n                          {\n                            \"$ref\": \"media.metadata.bytes\"\n                          },\n                          15728640\n                        ]\n                      }\n                    }\n                  }\n                },\n                0\n              ]\n            },\n            \"message\": \"Compshare H3 单个参考音频不能超过 15 MiB\"\n          }\n        ],\n        \"create\": {\n          \"method\": \"POST\",\n          \"path\": \"/minimax/v2/video_generation\",\n          \"contentType\": \"application/json\",\n          \"headers\": {\n            \"Idempotency-Key\": {\n              \"$ref\": \"request.extra.idempotencyKey\"\n            }\n          },\n          \"body\": {\n            \"model\": {\n              \"$ref\": \"request.model\"\n            },\n            \"content\": {\n              \"$concatArrays\": [\n                {\n                  \"$if\": {\n                    \"condition\": {\n                      \"$gt\": [\n                        {\n                          \"$len\": {\n                            \"$trim\": {\n                              \"$ref\": \"request.prompt\"\n                            }\n                          }\n                        },\n                        0\n                      ]\n                    },\n                    \"then\": [\n                      {\n                        \"type\": \"text\",\n                        \"text\": {\n                          \"$ref\": \"request.prompt\"\n                        }\n                      }\n                    ],\n                    \"else\": []\n                  }\n                },\n                {\n                  \"$map\": {\n                    \"from\": {\n                      \"$sortByOrder\": {\n                        \"$ref\": \"request.images\"\n                      }\n                    },\n                    \"as\": \"media\",\n                    \"in\": {\n                      \"type\": \"image_url\",\n                      \"image_url\": {\n                        \"url\": {\n                          \"$ref\": \"media.value\"\n                        }\n                      },\n                      \"role\": {\n                        \"$coalesce\": [\n                          {\n                            \"$ref\": \"media.role\"\n                          },\n                          \"first_frame\"\n                        ]\n                      }\n                    }\n                  }\n                },\n                {\n                  \"$map\": {\n                    \"from\": {\n                      \"$sortByOrder\": {\n                        \"$ref\": \"request.videos\"\n                      }\n                    },\n                    \"as\": \"media\",\n                    \"in\": {\n                      \"type\": \"video_url\",\n                      \"video_url\": {\n                        \"url\": {\n                          \"$ref\": \"media.value\"\n                        }\n                      },\n                      \"role\": {\n                        \"$coalesce\": [\n                          {\n                            \"$ref\": \"media.role\"\n                          },\n                          \"reference_video\"\n                        ]\n                      }\n                    }\n                  }\n                },\n                {\n                  \"$map\": {\n                    \"from\": {\n                      \"$sortByOrder\": {\n                        \"$ref\": \"request.audios\"\n                      }\n                    },\n                    \"as\": \"media\",\n                    \"in\": {\n                      \"type\": \"audio_url\",\n                      \"audio_url\": {\n                        \"url\": {\n                          \"$ref\": \"media.value\"\n                        }\n                      },\n                      \"role\": {\n                        \"$coalesce\": [\n                          {\n                            \"$ref\": \"media.role\"\n                          },\n                          \"reference_audio\"\n                        ]\n                      }\n                    }\n                  }\n                }\n              ]\n            },\n            \"duration\": {\n              \"$ref\": \"request.duration\"\n            },\n            \"resolution\": {\n              \"$coalesce\": [\n                {\n                  \"$ref\": \"request.resolution\"\n                },\n                \"768P\"\n              ]\n            },\n            \"ratio\": {\n              \"$coalesce\": [\n                {\n                  \"$ref\": \"request.aspectRatio\"\n                },\n                \"16:9\"\n              ]\n            },\n            \"aigc_watermark\": {\n              \"$ref\": \"request.watermark\"\n            },\n            \"mute_audio\": {\n              \"$if\": {\n                \"condition\": {\n                  \"$ref\": \"request.generateAudio\"\n                },\n                \"then\": false,\n                \"else\": true\n              }\n            },\n            \"use_context_ir\": {\n              \"$coalesce\": [\n                {\n                  \"$ref\": \"request.providerOptions.compshare-h3-video.use_context_ir\"\n                },\n                false\n              ]\n            },\n            \"skill_id\": {\n              \"$omitEmpty\": {\n                \"$ref\": \"request.providerOptions.compshare-h3-video.skill_id\"\n              }\n            }\n          }\n        },\n        \"poll\": {\n          \"method\": \"GET\",\n          \"path\": \"/minimax/v2/query/video_generation/{{taskId}}\"\n        },\n        \"cancel\": {\n          \"method\": \"DELETE\",\n          \"path\": \"/minimax/v2/video_generation/{{taskId}}\"\n        },\n        \"response\": {\n          \"taskId\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.id\"\n              },\n              {\n                \"$ref\": \"response.task_id\"\n              },\n              {\n                \"$ref\": \"taskId\"\n              }\n            ]\n          },\n          \"status\": {\n            \"$switch\": {\n              \"cases\": [\n                {\n                  \"when\": {\n                    \"$in\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      [\n                        \"scheduled\",\n                        \"moderating\",\n                        \"queued\"\n                      ]\n                    ]\n                  },\n                  \"then\": \"pending\"\n                },\n                {\n                  \"when\": {\n                    \"$in\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      [\n                        \"running\"\n                      ]\n                    ]\n                  },\n                  \"then\": \"processing\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"succeeded\"\n                    ]\n                  },\n                  \"then\": \"succeeded\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"cancelled\"\n                    ]\n                  },\n                  \"then\": \"cancelled\"\n                },\n                {\n                  \"when\": {\n                    \"$in\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      [\n                        \"failed\",\n                        \"blocked\"\n                      ]\n                    ]\n                  },\n                  \"then\": \"failed\"\n                }\n              ],\n              \"default\": {\n                \"$ref\": \"response.task.status\"\n              }\n            }\n          },\n          \"message\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.error.message\"\n              },\n              {\n                \"$ref\": \"response.task.error\"\n              },\n              {\n                \"$ref\": \"response.error.message\"\n              },\n              {\n                \"$ref\": \"response.Message\"\n              },\n              {\n                \"$ref\": \"response.message\"\n              }\n            ]\n          },\n          \"videos\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.content.url\"\n              },\n              {\n                \"$ref\": \"response.content.url\"\n              },\n              {\n                \"$ref\": \"response.video_url\"\n              }\n            ]\n          },\n          \"usage\": {\n            \"$ref\": \"response.task.usage\"\n          },\n          \"resultEphemeral\": true,\n          \"errorPaths\": [\n            \"task.error.code\",\n            \"RetCode\",\n            \"error.code\"\n          ]\n        }\n      },\n      {\n        \"id\": \"compshare-h3-image\",\n        \"label\": \"Compshare MiniMax-H3-Image\",\n        \"capabilities\": [\n          \"image\"\n        ],\n        \"scopes\": [\n          \"admin.system-channel\",\n          \"user.custom-channel\",\n          \"canvas\",\n          \"creation\",\n          \"agent\"\n        ],\n        \"baseUrl\": \"https://cp.compshare.cn\",\n        \"requiresPublicMediaUrls\": false,\n        \"idempotentCreate\": true,\n        \"auth\": {\n          \"type\": \"bearer\",\n          \"field\": \"apiKey\"\n        },\n        \"imageParameters\": [\n          {\n            \"name\": \"size\",\n            \"label\": \"画幅比例\",\n            \"type\": \"string\",\n            \"binding\": \"aspectRatio\",\n            \"encoding\": \"ratio\",\n            \"values\": [\n              \"21:9\",\n              \"16:9\",\n              \"5:4\",\n              \"4:3\",\n              \"3:2\",\n              \"1:1\",\n              \"2:3\",\n              \"3:4\",\n              \"4:5\",\n              \"9:16\"\n            ],\n            \"default\": \"1:1\",\n            \"pricing\": true\n          },\n          {\n            \"name\": \"imageResolution\",\n            \"label\": \"分辨率\",\n            \"type\": \"string\",\n            \"binding\": \"resolution\",\n            \"values\": [\n              \"1K\",\n              \"2K\",\n              \"4K\"\n            ],\n            \"default\": \"1K\",\n            \"pricing\": true\n          },\n          {\n            \"name\": \"count\",\n            \"label\": \"单任务生成数量\",\n            \"type\": \"integer\",\n            \"binding\": \"imageCount\",\n            \"min\": 1,\n            \"max\": 1,\n            \"step\": 1,\n            \"default\": 1,\n            \"enabled\": false\n          },\n          {\n            \"name\": \"optimizePrompt\",\n            \"label\": \"提示词优化\",\n            \"type\": \"boolean\",\n            \"binding\": \"providerOptions.compshare-h3-image.optimize_prompt\",\n            \"default\": false\n          }\n        ],\n        \"parameters\": [\n          {\n            \"name\": \"model\",\n            \"type\": \"string\",\n            \"required\": true,\n            \"mapping\": \"model\",\n            \"description\": \"固定为 MiniMax-H3-Image。\"\n          },\n          {\n            \"name\": \"prompt\",\n            \"type\": \"string\",\n            \"required\": true,\n            \"mapping\": \"prompt\",\n            \"description\": \"图片提示词，1-7000 Unicode 字符。\"\n          },\n          {\n            \"name\": \"images\",\n            \"type\": \"media[]\",\n            \"mapping\": \"reference_images[].asset_id\",\n            \"description\": \"需要宿主 assetUpload 支持，当前版本明确拒绝。\"\n          },\n          {\n            \"name\": \"aspectRatio\",\n            \"type\": \"string\",\n            \"mapping\": \"aspect_ratio\",\n            \"description\": \"官方 10 种比例，默认 1:1。\"\n          },\n          {\n            \"name\": \"resolution\",\n            \"type\": \"string\",\n            \"mapping\": \"resolution\",\n            \"description\": \"1K、2K、4K，默认 1K。\"\n          },\n          {\n            \"name\": \"providerOptions\",\n            \"type\": \"object\",\n            \"mapping\": \"optimize_prompt\",\n            \"description\": \"支持 providerOptions.compshare-h3-image.optimize_prompt。\"\n          }\n        ],\n        \"validations\": [\n          {\n            \"assert\": {\n              \"$eq\": [\n                {\n                  \"$ref\": \"request.model\"\n                },\n                \"MiniMax-H3-Image\"\n              ]\n            },\n            \"message\": \"Compshare 图片模型必须为 MiniMax-H3-Image\"\n          },\n          {\n            \"assert\": {\n              \"$and\": [\n                {\n                  \"$gt\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.prompt\"\n                        }\n                      }\n                    },\n                    0\n                  ]\n                },\n                {\n                  \"$lte\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.prompt\"\n                        }\n                      }\n                    },\n                    7000\n                  ]\n                }\n              ]\n            },\n            \"message\": \"Compshare 图片提示词必须为 1-7000 个字符\"\n          },\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$ref\": \"request.aspectRatio\"\n                },\n                [\n                  \"\",\n                  \"21:9\",\n                  \"16:9\",\n                  \"5:4\",\n                  \"4:3\",\n                  \"3:2\",\n                  \"1:1\",\n                  \"2:3\",\n                  \"3:4\",\n                  \"4:5\",\n                  \"9:16\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare H3 Image aspect_ratio 不受支持\"\n          },\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$ref\": \"request.resolution\"\n                },\n                [\n                  \"\",\n                  \"1K\",\n                  \"2K\",\n                  \"4K\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare H3 Image 分辨率仅支持 1K、2K、4K\"\n          },\n          {\n            \"assert\": {\n              \"$eq\": [\n                {\n                  \"$len\": {\n                    \"$ref\": \"request.images\"\n                  }\n                },\n                0\n              ]\n            },\n            \"message\": \"当前宿主尚不支持 Compshare assetUpload 三段式素材上传，请移除参考图或升级宿主后再使用\"\n          }\n        ],\n        \"create\": {\n          \"method\": \"POST\",\n          \"path\": \"/image/v1/tasks\",\n          \"contentType\": \"application/json\",\n          \"headers\": {\n            \"Idempotency-Key\": {\n              \"$ref\": \"request.extra.idempotencyKey\"\n            }\n          },\n          \"body\": {\n            \"model\": {\n              \"$ref\": \"request.model\"\n            },\n            \"prompt\": {\n              \"$ref\": \"request.prompt\"\n            },\n            \"optimize_prompt\": {\n              \"$coalesce\": [\n                {\n                  \"$ref\": \"request.providerOptions.compshare-h3-image.optimize_prompt\"\n                },\n                false\n              ]\n            },\n            \"aspect_ratio\": {\n              \"$coalesce\": [\n                {\n                  \"$ref\": \"request.aspectRatio\"\n                },\n                \"1:1\"\n              ]\n            },\n            \"resolution\": {\n              \"$coalesce\": [\n                {\n                  \"$ref\": \"request.resolution\"\n                },\n                \"1K\"\n              ]\n            }\n          }\n        },\n        \"poll\": {\n          \"method\": \"GET\",\n          \"path\": \"/image/v1/tasks/{{taskId}}\"\n        },\n        \"cancel\": {\n          \"method\": \"POST\",\n          \"path\": \"/image/v1/tasks/{{taskId}}/cancel\"\n        },\n        \"response\": {\n          \"taskId\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.task_id\"\n              },\n              {\n                \"$ref\": \"response.task_id\"\n              },\n              {\n                \"$ref\": \"taskId\"\n              }\n            ]\n          },\n          \"status\": {\n            \"$switch\": {\n              \"cases\": [\n                {\n                  \"when\": {\n                    \"$in\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      [\n                        \"queued\",\n                        \"moderating\",\n                        \"prompt_queued\",\n                        \"prompt_optimizing\"\n                      ]\n                    ]\n                  },\n                  \"then\": \"pending\"\n                },\n                {\n                  \"when\": {\n                    \"$in\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      [\n                        \"running\",\n                        \"generating\"\n                      ]\n                    ]\n                  },\n                  \"then\": \"processing\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"succeeded\"\n                    ]\n                  },\n                  \"then\": \"succeeded\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"cancelled\"\n                    ]\n                  },\n                  \"then\": \"cancelled\"\n                },\n                {\n                  \"when\": {\n                    \"$in\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      [\n                        \"failed\",\n                        \"blocked\"\n                      ]\n                    ]\n                  },\n                  \"then\": \"failed\"\n                }\n              ],\n              \"default\": {\n                \"$ref\": \"response.task.status\"\n              }\n            }\n          },\n          \"message\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.error_message\"\n              },\n              {\n                \"$ref\": \"response.error.message\"\n              },\n              {\n                \"$ref\": \"response.Message\"\n              },\n              {\n                \"$ref\": \"response.message\"\n              }\n            ]\n          },\n          \"images\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.output_url\"\n              },\n              {\n                \"$ref\": \"response.output_url\"\n              }\n            ]\n          },\n          \"usage\": {\n            \"point_cost\": {\n              \"$ref\": \"response.task.point_cost\"\n            },\n            \"point_status\": {\n              \"$ref\": \"response.task.point_status\"\n            },\n            \"output_size\": {\n              \"$ref\": \"response.task.output_size\"\n            },\n            \"effective_prompt\": {\n              \"$ref\": \"response.task.effective_prompt\"\n            }\n          },\n          \"resultEphemeral\": true,\n          \"errorPaths\": [\n            \"RetCode\",\n            \"error.code\",\n            \"error.type\"\n          ]\n        }\n      },\n      {\n        \"id\": \"compshare-indextts\",\n        \"label\": \"Compshare IndexTTS\",\n        \"capabilities\": [\n          \"audio\"\n        ],\n        \"scopes\": [\n          \"admin.system-channel\",\n          \"user.custom-channel\",\n          \"canvas\",\n          \"creation\",\n          \"agent\"\n        ],\n        \"baseUrl\": \"https://cp.compshare.cn\",\n        \"requiresPublicMediaUrls\": false,\n        \"idempotentCreate\": true,\n        \"auth\": {\n          \"type\": \"bearer\",\n          \"field\": \"apiKey\"\n        },\n        \"parameters\": [\n          {\n            \"name\": \"model\",\n            \"type\": \"string\",\n            \"required\": true,\n            \"mapping\": \"model\",\n            \"description\": \"indextts2.5 或 indextts2。\"\n          },\n          {\n            \"name\": \"prompt\",\n            \"type\": \"string\",\n            \"required\": true,\n            \"mapping\": \"text\",\n            \"description\": \"正文，最多 2000 Unicode 字符。\"\n          },\n          {\n            \"name\": \"voice_source\",\n            \"type\": \"string\",\n            \"mapping\": \"voice.source\",\n            \"description\": \"preset 或 custom，默认 preset。\"\n          },\n          {\n            \"name\": \"voice_id\",\n            \"type\": \"string\",\n            \"mapping\": \"voice.voice_id\",\n            \"description\": \"有效音色 ID；来源 extra.audioVoice 或 providerOptions。\"\n          },\n          {\n            \"name\": \"language\",\n            \"type\": \"string\",\n            \"mapping\": \"language\",\n            \"description\": \"ZH、EN、JA、ES、AR；不同模型支持范围不同。\"\n          },\n          {\n            \"name\": \"speed\",\n            \"type\": \"number\",\n            \"mapping\": \"speed\",\n            \"description\": \"0.5-2.0；0 或空值按 1.0。\"\n          },\n          {\n            \"name\": \"emotion_description\",\n            \"type\": \"string\",\n            \"mapping\": \"emotion_description\",\n            \"description\": \"最多 200 字符，来源 extra.audioInstructions。\"\n          },\n          {\n            \"name\": \"providerOptions\",\n            \"type\": \"object\",\n            \"mapping\": \"IndexTTS extensions\",\n            \"description\": \"支持 voice_source、voice_id、情绪、读音等扩展字段。\"\n          }\n        ],\n        \"validations\": [\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$ref\": \"request.model\"\n                },\n                [\n                  \"indextts2.5\",\n                  \"indextts2\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare IndexTTS 仅支持 indextts2.5 或 indextts2\"\n          },\n          {\n            \"assert\": {\n              \"$and\": [\n                {\n                  \"$gt\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.prompt\"\n                        }\n                      }\n                    },\n                    0\n                  ]\n                },\n                {\n                  \"$lte\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.prompt\"\n                        }\n                      }\n                    },\n                    2000\n                  ]\n                }\n              ]\n            },\n            \"message\": \"Compshare IndexTTS 正文必须为 1-2000 个字符\"\n          },\n          {\n            \"assert\": {\n              \"$eq\": [\n                {\n                  \"$len\": {\n                    \"$ref\": \"request.audios\"\n                  }\n                },\n                0\n              ]\n            },\n            \"message\": \"当前宿主尚不支持 Compshare assetUpload 三段式素材上传，请移除参考音频或升级宿主后再使用\"\n          },\n          {\n            \"assert\": {\n              \"$in\": [\n                {\n                  \"$coalesce\": [\n                    {\n                      \"$ref\": \"request.providerOptions.compshare-indextts.voice_source\"\n                    },\n                    \"preset\"\n                  ]\n                },\n                [\n                  \"preset\",\n                  \"custom\"\n                ]\n              ]\n            },\n            \"message\": \"Compshare IndexTTS 当前仅支持 preset 或 custom voice_id；asset 音色需要 assetUpload 支持\"\n          },\n          {\n            \"assert\": {\n              \"$and\": [\n                {\n                  \"$gt\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$coalesce\": [\n                            {\n                              \"$ref\": \"request.extra.audioVoice\"\n                            },\n                            {\n                              \"$ref\": \"request.providerOptions.compshare-indextts.voice_id\"\n                            },\n                            \"\"\n                          ]\n                        }\n                      }\n                    },\n                    0\n                  ]\n                },\n                {\n                  \"$ne\": [\n                    {\n                      \"$lower\": {\n                        \"$trim\": {\n                          \"$coalesce\": [\n                            {\n                              \"$ref\": \"request.extra.audioVoice\"\n                            },\n                            {\n                              \"$ref\": \"request.providerOptions.compshare-indextts.voice_id\"\n                            },\n                            \"\"\n                          ]\n                        }\n                      }\n                    },\n                    \"alloy\"\n                  ]\n                }\n              ]\n            },\n            \"message\": \"Compshare IndexTTS 必须填写有效的 preset 或 custom voice_id，不能使用 OpenAI 默认音色 alloy\"\n          },\n          {\n            \"assert\": {\n              \"$if\": {\n                \"condition\": {\n                  \"$eq\": [\n                    {\n                      \"$ref\": \"request.model\"\n                    },\n                    \"indextts2\"\n                  ]\n                },\n                \"then\": {\n                  \"$in\": [\n                    {\n                      \"$upper\": {\n                        \"$coalesce\": [\n                          {\n                            \"$ref\": \"request.extra.audioLanguage\"\n                          },\n                          \"ZH\"\n                        ]\n                      }\n                    },\n                    [\n                      \"ZH\",\n                      \"EN\"\n                    ]\n                  ]\n                },\n                \"else\": {\n                  \"$in\": [\n                    {\n                      \"$upper\": {\n                        \"$coalesce\": [\n                          {\n                            \"$ref\": \"request.extra.audioLanguage\"\n                          },\n                          \"ZH\"\n                        ]\n                      }\n                    },\n                    [\n                      \"ZH\",\n                      \"EN\",\n                      \"JA\",\n                      \"ES\",\n                      \"AR\"\n                    ]\n                  ]\n                }\n              }\n            },\n            \"message\": \"Compshare IndexTTS language 与所选模型不匹配\"\n          },\n          {\n            \"assert\": {\n              \"$or\": [\n                {\n                  \"$eq\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.extra.audioSpeed\"\n                        }\n                      }\n                    },\n                    0\n                  ]\n                },\n                {\n                  \"$eq\": [\n                    {\n                      \"$toFloat\": {\n                        \"$ref\": \"request.extra.audioSpeed\"\n                      }\n                    },\n                    0\n                  ]\n                },\n                {\n                  \"$and\": [\n                    {\n                      \"$gte\": [\n                        {\n                          \"$toFloat\": {\n                            \"$ref\": \"request.extra.audioSpeed\"\n                          }\n                        },\n                        0.5\n                      ]\n                    },\n                    {\n                      \"$lte\": [\n                        {\n                          \"$toFloat\": {\n                            \"$ref\": \"request.extra.audioSpeed\"\n                          }\n                        },\n                        2\n                      ]\n                    }\n                  ]\n                }\n              ]\n            },\n            \"message\": \"Compshare IndexTTS speed 必须在 0.5-2.0 之间\"\n          }\n        ],\n        \"create\": {\n          \"method\": \"POST\",\n          \"path\": \"/audio/v1/speech/jobs\",\n          \"contentType\": \"application/json\",\n          \"headers\": {\n            \"Idempotency-Key\": {\n              \"$ref\": \"request.extra.idempotencyKey\"\n            }\n          },\n          \"body\": {\n            \"model\": {\n              \"$ref\": \"request.model\"\n            },\n            \"text\": {\n              \"$ref\": \"request.prompt\"\n            },\n            \"language\": {\n              \"$upper\": {\n                \"$coalesce\": [\n                  {\n                    \"$ref\": \"request.extra.audioLanguage\"\n                  },\n                  \"ZH\"\n                ]\n              }\n            },\n            \"voice\": {\n              \"source\": {\n                \"$coalesce\": [\n                  {\n                    \"$ref\": \"request.providerOptions.compshare-indextts.voice_source\"\n                  },\n                  \"preset\"\n                ]\n              },\n              \"voice_id\": {\n                \"$coalesce\": [\n                  {\n                    \"$ref\": \"request.extra.audioVoice\"\n                  },\n                  {\n                    \"$ref\": \"request.providerOptions.compshare-indextts.voice_id\"\n                  }\n                ]\n              }\n            },\n            \"speed\": {\n              \"$if\": {\n                \"condition\": {\n                  \"$gt\": [\n                    {\n                      \"$toFloat\": {\n                        \"$ref\": \"request.extra.audioSpeed\"\n                      }\n                    },\n                    0\n                  ]\n                },\n                \"then\": {\n                  \"$toFloat\": {\n                    \"$ref\": \"request.extra.audioSpeed\"\n                  }\n                },\n                \"else\": 1\n              }\n            },\n            \"auto_emotion\": {\n              \"$if\": {\n                \"condition\": {\n                  \"$gt\": [\n                    {\n                      \"$len\": {\n                        \"$trim\": {\n                          \"$ref\": \"request.extra.audioInstructions\"\n                        }\n                      }\n                    },\n                    0\n                  ]\n                },\n                \"then\": false,\n                \"else\": {\n                  \"$coalesce\": [\n                    {\n                      \"$ref\": \"request.providerOptions.compshare-indextts.auto_emotion\"\n                    },\n                    true\n                  ]\n                }\n              }\n            },\n            \"emotion_description\": {\n              \"$omitEmpty\": {\n                \"$if\": {\n                  \"condition\": {\n                    \"$gt\": [\n                      {\n                        \"$len\": {\n                          \"$trim\": {\n                            \"$ref\": \"request.extra.audioInstructions\"\n                          }\n                        }\n                      },\n                      0\n                    ]\n                  },\n                  \"then\": {\n                    \"$ref\": \"request.extra.audioInstructions\"\n                  },\n                  \"else\": {\n                    \"$ref\": \"request.providerOptions.compshare-indextts.emotion_description\"\n                  }\n                }\n              }\n            },\n            \"emotion_strength\": {\n              \"$omitEmpty\": {\n                \"$ref\": \"request.providerOptions.compshare-indextts.emotion_strength\"\n              }\n            },\n            \"emotion_vector\": {\n              \"$omitEmpty\": {\n                \"$ref\": \"request.providerOptions.compshare-indextts.emotion_vector\"\n              }\n            },\n            \"emotion_vector_mode\": {\n              \"$omitEmpty\": {\n                \"$ref\": \"request.providerOptions.compshare-indextts.emotion_vector_mode\"\n              }\n            },\n            \"pronunciations\": {\n              \"$omitEmpty\": {\n                \"$ref\": \"request.providerOptions.compshare-indextts.pronunciations\"\n              }\n            }\n          }\n        },\n        \"poll\": {\n          \"method\": \"GET\",\n          \"path\": \"/audio/v1/speech/jobs/{{taskId}}\"\n        },\n        \"cancel\": {\n          \"method\": \"POST\",\n          \"path\": \"/audio/v1/speech/jobs/{{taskId}}/cancel\"\n        },\n        \"response\": {\n          \"taskId\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.task_id\"\n              },\n              {\n                \"$ref\": \"response.task_id\"\n              },\n              {\n                \"$ref\": \"taskId\"\n              }\n            ]\n          },\n          \"status\": {\n            \"$switch\": {\n              \"cases\": [\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"queued\"\n                    ]\n                  },\n                  \"then\": \"pending\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"generating\"\n                    ]\n                  },\n                  \"then\": \"processing\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"succeeded\"\n                    ]\n                  },\n                  \"then\": \"succeeded\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"failed\"\n                    ]\n                  },\n                  \"then\": \"failed\"\n                },\n                {\n                  \"when\": {\n                    \"$eq\": [\n                      {\n                        \"$ref\": \"response.task.status\"\n                      },\n                      \"cancelled\"\n                    ]\n                  },\n                  \"then\": \"cancelled\"\n                }\n              ],\n              \"default\": {\n                \"$ref\": \"response.task.status\"\n              }\n            }\n          },\n          \"message\": {\n            \"$coalesce\": [\n              {\n                \"$ref\": \"response.task.error_message\"\n              },\n              {\n                \"$ref\": \"response.error.message\"\n              },\n              {\n                \"$ref\": \"response.Message\"\n              },\n              {\n                \"$ref\": \"response.message\"\n              }\n            ]\n          },\n          \"audios\": {\n            \"$if\": {\n              \"condition\": {\n                \"$ref\": \"response.task.output_url\"\n              },\n              \"then\": [\n                {\n                  \"url\": {\n                    \"$ref\": \"response.task.output_url\"\n                  },\n                  \"mimeType\": \"audio/wav\"\n                }\n              ],\n              \"else\": null\n            }\n          },\n          \"usage\": {\n            \"model\": {\n              \"$ref\": \"response.task.model\"\n            },\n            \"billable_characters\": {\n              \"$ref\": \"response.task.billable_characters\"\n            },\n            \"point_cost\": {\n              \"$ref\": \"response.task.point_cost\"\n            },\n            \"point_status\": {\n              \"$ref\": \"response.task.point_status\"\n            },\n            \"output_size\": {\n              \"$ref\": \"response.task.output_size\"\n            }\n          },\n          \"resultEphemeral\": true,\n          \"errorPaths\": [\n            \"RetCode\",\n            \"error.code\",\n            \"error.type\"\n          ]\n        }\n      }\n    ]\n  }\n}\n```\n<!-- YINGCE_MANIFEST_CONTRACT_END -->\n",
+  "permissions": [
+    "generation.run",
+    "media.read"
+  ],
+  "configuration": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "secret",
+        "label": "MiniMax H3 模块 API Key",
+        "required": true,
+        "description": "使用视频工作台生成的 sk-ml- API Key。"
+      }
+    ]
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "compshare-h3-video",
+        "label": "Compshare MiniMax H3 Video",
+        "capabilities": [
+          "video"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation",
+          "agent"
+        ],
+        "baseUrl": "https://cp.compshare.cn",
+        "requiresPublicMediaUrls": false,
+        "idempotentCreate": true,
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "parameters": [
+          {
+            "name": "model",
+            "type": "string",
+            "required": true,
+            "mapping": "model",
+            "description": "MiniMax-H3 或兼容别名 minimax-h3-lite。"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "mapping": "content[type=text].text",
+            "description": "纯文生视频必填；纯素材模式可省略。"
+          },
+          {
+            "name": "images",
+            "type": "media[]",
+            "mapping": "content[type=image_url]",
+            "description": "首帧、尾帧或参考图，按显式 role 和 order 发送。"
+          },
+          {
+            "name": "videos",
+            "type": "media[]",
+            "mapping": "content[type=video_url]",
+            "description": "参考视频，默认 role=reference_video。"
+          },
+          {
+            "name": "audios",
+            "type": "media[]",
+            "mapping": "content[type=audio_url]",
+            "description": "参考音频，默认 role=reference_audio。"
+          },
+          {
+            "name": "duration",
+            "type": "integer",
+            "values": [
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30"
+            ],
+            "mapping": "duration",
+            "description": "4-30 秒整数，默认 5。"
+          },
+          {
+            "name": "resolution",
+            "type": "string",
+            "values": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K",
+              "4K"
+            ],
+            "mapping": "resolution",
+            "description": "区分大小写，默认 768P。"
+          },
+          {
+            "name": "aspectRatio",
+            "type": "string",
+            "values": [
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "mapping": "ratio",
+            "description": "默认 16:9。"
+          },
+          {
+            "name": "generateAudio",
+            "type": "boolean",
+            "mapping": "mute_audio",
+            "description": "false 映射为 mute_audio=true。"
+          },
+          {
+            "name": "watermark",
+            "type": "boolean",
+            "mapping": "aigc_watermark",
+            "description": "AIGC 水印。"
+          },
+          {
+            "name": "use_context_ir",
+            "type": "boolean",
+            "mapping": "use_context_ir",
+            "description": "providerOptions.compshare-h3-video.use_context_ir，默认 false。"
+          },
+          {
+            "name": "skill_id",
+            "type": "string",
+            "mapping": "skill_id",
+            "description": "providerOptions.compshare-h3-video.skill_id。"
+          }
+        ],
+        "validations": [
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.model"
+                },
+                [
+                  "MiniMax-H3",
+                  "minimax-h3-lite"
+                ]
+              ]
+            },
+            "message": "Compshare H3 视频仅支持 MiniMax-H3 或 minimax-h3-lite"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$gt": [
+                    {
+                      "$add": [
+                        {
+                          "$len": {
+                            "$ref": "request.images"
+                          }
+                        },
+                        {
+                          "$len": {
+                            "$ref": "request.videos"
+                          }
+                        },
+                        {
+                          "$len": {
+                            "$ref": "request.audios"
+                          }
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "message": "Compshare H3 纯文生视频必须提供非空提示词"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$len": {
+                    "$ref": "request.images"
+                  }
+                },
+                9
+              ]
+            },
+            "message": "Compshare H3 最多支持 9 张图片"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$len": {
+                    "$ref": "request.videos"
+                  }
+                },
+                3
+              ]
+            },
+            "message": "Compshare H3 最多支持 3 个参考视频"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$len": {
+                    "$ref": "request.audios"
+                  }
+                },
+                3
+              ]
+            },
+            "message": "Compshare H3 最多支持 3 个参考音频"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$add": [
+                    {
+                      "$len": {
+                        "$ref": "request.images"
+                      }
+                    },
+                    {
+                      "$len": {
+                        "$ref": "request.videos"
+                      }
+                    },
+                    {
+                      "$len": {
+                        "$ref": "request.audios"
+                      }
+                    }
+                  ]
+                },
+                12
+              ]
+            },
+            "message": "Compshare H3 图片、视频和音频合计最多 12 个"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$len": {
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.images"
+                      },
+                      "as": "media",
+                      "where": {
+                        "$eq": [
+                          {
+                            "$ref": "media.role"
+                          },
+                          "first_frame"
+                        ]
+                      }
+                    }
+                  }
+                },
+                1
+              ]
+            },
+            "message": "Compshare H3 最多只能有一个首帧"
+          },
+          {
+            "assert": {
+              "$lte": [
+                {
+                  "$len": {
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.images"
+                      },
+                      "as": "media",
+                      "where": {
+                        "$eq": [
+                          {
+                            "$ref": "media.role"
+                          },
+                          "last_frame"
+                        ]
+                      }
+                    }
+                  }
+                },
+                1
+              ]
+            },
+            "message": "Compshare H3 最多只能有一个尾帧"
+          },
+          {
+            "assert": {
+              "$not": {
+                "$and": [
+                  {
+                    "$gt": [
+                      {
+                        "$len": {
+                          "$filter": {
+                            "from": {
+                              "$ref": "request.images"
+                            },
+                            "as": "media",
+                            "where": {
+                              "$in": [
+                                {
+                                  "$ref": "media.role"
+                                },
+                                [
+                                  "first_frame",
+                                  "last_frame"
+                                ]
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      0
+                    ]
+                  },
+                  {
+                    "$or": [
+                      {
+                        "$gt": [
+                          {
+                            "$len": {
+                              "$filter": {
+                                "from": {
+                                  "$ref": "request.images"
+                                },
+                                "as": "media",
+                                "where": {
+                                  "$eq": [
+                                    {
+                                      "$ref": "media.role"
+                                    },
+                                    "reference_image"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "$gt": [
+                          {
+                            "$len": {
+                              "$ref": "request.videos"
+                            }
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "$gt": [
+                          {
+                            "$len": {
+                              "$ref": "request.audios"
+                            }
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "message": "Compshare H3 首尾帧不能与参考图片、参考视频或参考音频混用"
+          },
+          {
+            "assert": {
+              "$and": [
+                {
+                  "$gte": [
+                    {
+                      "$ref": "request.duration"
+                    },
+                    4
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$ref": "request.duration"
+                    },
+                    30
+                  ]
+                }
+              ]
+            },
+            "message": "Compshare H3 duration 必须在 4-30 秒之间"
+          },
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.resolution"
+                },
+                [
+                  "",
+                  "480P",
+                  "768P",
+                  "1080P",
+                  "2K",
+                  "4K"
+                ]
+              ]
+            },
+            "message": "Compshare H3 resolution 仅支持 480P、768P、1080P、2K、4K"
+          },
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.aspectRatio"
+                },
+                [
+                  "",
+                  "adaptive",
+                  "21:9",
+                  "16:9",
+                  "4:3",
+                  "1:1",
+                  "3:4",
+                  "9:16"
+                ]
+              ]
+            },
+            "message": "Compshare H3 ratio 不受支持"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.images"
+                      },
+                      "as": "media",
+                      "where": {
+                        "$gt": [
+                          {
+                            "$ref": "media.metadata.bytes"
+                          },
+                          31457280
+                        ]
+                      }
+                    }
+                  }
+                },
+                0
+              ]
+            },
+            "message": "Compshare H3 单张图片不能超过 30 MiB"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.videos"
+                      },
+                      "as": "media",
+                      "where": {
+                        "$gt": [
+                          {
+                            "$ref": "media.metadata.bytes"
+                          },
+                          52428800
+                        ]
+                      }
+                    }
+                  }
+                },
+                0
+              ]
+            },
+            "message": "Compshare H3 单个参考视频不能超过 50 MiB"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.audios"
+                      },
+                      "as": "media",
+                      "where": {
+                        "$gt": [
+                          {
+                            "$ref": "media.metadata.bytes"
+                          },
+                          15728640
+                        ]
+                      }
+                    }
+                  }
+                },
+                0
+              ]
+            },
+            "message": "Compshare H3 单个参考音频不能超过 15 MiB"
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/minimax/v2/video_generation",
+          "contentType": "application/json",
+          "headers": {
+            "Idempotency-Key": {
+              "$ref": "request.extra.idempotencyKey"
+            }
+          },
+          "body": {
+            "model": {
+              "$ref": "request.model"
+            },
+            "content": {
+              "$concatArrays": [
+                {
+                  "$if": {
+                    "condition": {
+                      "$gt": [
+                        {
+                          "$len": {
+                            "$trim": {
+                              "$ref": "request.prompt"
+                            }
+                          }
+                        },
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "type": "text",
+                        "text": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    ],
+                    "else": []
+                  }
+                },
+                {
+                  "$map": {
+                    "from": {
+                      "$sortByOrder": {
+                        "$ref": "request.images"
+                      }
+                    },
+                    "as": "media",
+                    "in": {
+                      "type": "image_url",
+                      "image_url": {
+                        "url": {
+                          "$ref": "media.value"
+                        }
+                      },
+                      "role": {
+                        "$coalesce": [
+                          {
+                            "$ref": "media.role"
+                          },
+                          "first_frame"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "$map": {
+                    "from": {
+                      "$sortByOrder": {
+                        "$ref": "request.videos"
+                      }
+                    },
+                    "as": "media",
+                    "in": {
+                      "type": "video_url",
+                      "video_url": {
+                        "url": {
+                          "$ref": "media.value"
+                        }
+                      },
+                      "role": {
+                        "$coalesce": [
+                          {
+                            "$ref": "media.role"
+                          },
+                          "reference_video"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "$map": {
+                    "from": {
+                      "$sortByOrder": {
+                        "$ref": "request.audios"
+                      }
+                    },
+                    "as": "media",
+                    "in": {
+                      "type": "audio_url",
+                      "audio_url": {
+                        "url": {
+                          "$ref": "media.value"
+                        }
+                      },
+                      "role": {
+                        "$coalesce": [
+                          {
+                            "$ref": "media.role"
+                          },
+                          "reference_audio"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "duration": {
+              "$ref": "request.duration"
+            },
+            "resolution": {
+              "$coalesce": [
+                {
+                  "$ref": "request.resolution"
+                },
+                "768P"
+              ]
+            },
+            "ratio": {
+              "$coalesce": [
+                {
+                  "$ref": "request.aspectRatio"
+                },
+                "16:9"
+              ]
+            },
+            "aigc_watermark": {
+              "$ref": "request.watermark"
+            },
+            "mute_audio": {
+              "$if": {
+                "condition": {
+                  "$ref": "request.generateAudio"
+                },
+                "then": false,
+                "else": true
+              }
+            },
+            "use_context_ir": {
+              "$coalesce": [
+                {
+                  "$ref": "request.providerOptions.compshare-h3-video.use_context_ir"
+                },
+                false
+              ]
+            },
+            "skill_id": {
+              "$omitEmpty": {
+                "$ref": "request.providerOptions.compshare-h3-video.skill_id"
+              }
+            }
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/minimax/v2/query/video_generation/{{taskId}}"
+        },
+        "cancel": {
+          "method": "DELETE",
+          "path": "/minimax/v2/video_generation/{{taskId}}"
+        },
+        "response": {
+          "taskId": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.id"
+              },
+              {
+                "$ref": "response.task_id"
+              },
+              {
+                "$ref": "taskId"
+              }
+            ]
+          },
+          "status": {
+            "$switch": {
+              "cases": [
+                {
+                  "when": {
+                    "$in": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      [
+                        "scheduled",
+                        "moderating",
+                        "queued"
+                      ]
+                    ]
+                  },
+                  "then": "pending"
+                },
+                {
+                  "when": {
+                    "$in": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      [
+                        "running"
+                      ]
+                    ]
+                  },
+                  "then": "processing"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "succeeded"
+                    ]
+                  },
+                  "then": "succeeded"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "cancelled"
+                    ]
+                  },
+                  "then": "cancelled"
+                },
+                {
+                  "when": {
+                    "$in": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      [
+                        "failed",
+                        "blocked"
+                      ]
+                    ]
+                  },
+                  "then": "failed"
+                }
+              ],
+              "default": {
+                "$ref": "response.task.status"
+              }
+            }
+          },
+          "message": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.error.message"
+              },
+              {
+                "$ref": "response.task.error"
+              },
+              {
+                "$ref": "response.error.message"
+              },
+              {
+                "$ref": "response.Message"
+              },
+              {
+                "$ref": "response.message"
+              }
+            ]
+          },
+          "videos": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.content.url"
+              },
+              {
+                "$ref": "response.content.url"
+              },
+              {
+                "$ref": "response.video_url"
+              }
+            ]
+          },
+          "usage": {
+            "$ref": "response.task.usage"
+          },
+          "resultEphemeral": true,
+          "errorPaths": [
+            "task.error.code",
+            "RetCode",
+            "error.code"
+          ]
+        }
+      },
+      {
+        "id": "compshare-h3-image",
+        "label": "Compshare MiniMax-H3-Image",
+        "capabilities": [
+          "image"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation",
+          "agent"
+        ],
+        "baseUrl": "https://cp.compshare.cn",
+        "requiresPublicMediaUrls": false,
+        "idempotentCreate": true,
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "imageParameters": [
+          {
+            "name": "size",
+            "label": "画幅比例",
+            "type": "string",
+            "binding": "aspectRatio",
+            "encoding": "ratio",
+            "values": [
+              "21:9",
+              "16:9",
+              "5:4",
+              "4:3",
+              "3:2",
+              "1:1",
+              "2:3",
+              "3:4",
+              "4:5",
+              "9:16"
+            ],
+            "default": "1:1",
+            "pricing": true
+          },
+          {
+            "name": "imageResolution",
+            "label": "分辨率",
+            "type": "string",
+            "binding": "resolution",
+            "values": [
+              "1K",
+              "2K",
+              "4K"
+            ],
+            "default": "1K",
+            "pricing": true
+          },
+          {
+            "name": "count",
+            "label": "单任务生成数量",
+            "type": "integer",
+            "binding": "imageCount",
+            "min": 1,
+            "max": 1,
+            "step": 1,
+            "default": 1,
+            "enabled": false
+          },
+          {
+            "name": "optimizePrompt",
+            "label": "提示词优化",
+            "type": "boolean",
+            "binding": "providerOptions.compshare-h3-image.optimize_prompt",
+            "default": false
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model",
+            "type": "string",
+            "required": true,
+            "mapping": "model",
+            "description": "固定为 MiniMax-H3-Image。"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": true,
+            "mapping": "prompt",
+            "description": "图片提示词，1-7000 Unicode 字符。"
+          },
+          {
+            "name": "images",
+            "type": "media[]",
+            "mapping": "reference_images[].asset_id",
+            "description": "需要宿主 assetUpload 支持，当前版本明确拒绝。"
+          },
+          {
+            "name": "aspectRatio",
+            "type": "string",
+            "mapping": "aspect_ratio",
+            "description": "官方 10 种比例，默认 1:1。"
+          },
+          {
+            "name": "resolution",
+            "type": "string",
+            "mapping": "resolution",
+            "description": "1K、2K、4K，默认 1K。"
+          },
+          {
+            "name": "providerOptions",
+            "type": "object",
+            "mapping": "optimize_prompt",
+            "description": "支持 providerOptions.compshare-h3-image.optimize_prompt。"
+          }
+        ],
+        "validations": [
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$ref": "request.model"
+                },
+                "MiniMax-H3-Image"
+              ]
+            },
+            "message": "Compshare 图片模型必须为 MiniMax-H3-Image"
+          },
+          {
+            "assert": {
+              "$and": [
+                {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    },
+                    7000
+                  ]
+                }
+              ]
+            },
+            "message": "Compshare 图片提示词必须为 1-7000 个字符"
+          },
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.aspectRatio"
+                },
+                [
+                  "",
+                  "21:9",
+                  "16:9",
+                  "5:4",
+                  "4:3",
+                  "3:2",
+                  "1:1",
+                  "2:3",
+                  "3:4",
+                  "4:5",
+                  "9:16"
+                ]
+              ]
+            },
+            "message": "Compshare H3 Image aspect_ratio 不受支持"
+          },
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.resolution"
+                },
+                [
+                  "",
+                  "1K",
+                  "2K",
+                  "4K"
+                ]
+              ]
+            },
+            "message": "Compshare H3 Image 分辨率仅支持 1K、2K、4K"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$ref": "request.images"
+                  }
+                },
+                0
+              ]
+            },
+            "message": "当前宿主尚不支持 Compshare assetUpload 三段式素材上传，请移除参考图或升级宿主后再使用"
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/image/v1/tasks",
+          "contentType": "application/json",
+          "headers": {
+            "Idempotency-Key": {
+              "$ref": "request.extra.idempotencyKey"
+            }
+          },
+          "body": {
+            "model": {
+              "$ref": "request.model"
+            },
+            "prompt": {
+              "$ref": "request.prompt"
+            },
+            "optimize_prompt": {
+              "$coalesce": [
+                {
+                  "$ref": "request.providerOptions.compshare-h3-image.optimize_prompt"
+                },
+                false
+              ]
+            },
+            "aspect_ratio": {
+              "$coalesce": [
+                {
+                  "$ref": "request.aspectRatio"
+                },
+                "1:1"
+              ]
+            },
+            "resolution": {
+              "$coalesce": [
+                {
+                  "$ref": "request.resolution"
+                },
+                "1K"
+              ]
+            }
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/image/v1/tasks/{{taskId}}"
+        },
+        "cancel": {
+          "method": "POST",
+          "path": "/image/v1/tasks/{{taskId}}/cancel"
+        },
+        "response": {
+          "taskId": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.task_id"
+              },
+              {
+                "$ref": "response.task_id"
+              },
+              {
+                "$ref": "taskId"
+              }
+            ]
+          },
+          "status": {
+            "$switch": {
+              "cases": [
+                {
+                  "when": {
+                    "$in": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      [
+                        "queued",
+                        "moderating",
+                        "prompt_queued",
+                        "prompt_optimizing"
+                      ]
+                    ]
+                  },
+                  "then": "pending"
+                },
+                {
+                  "when": {
+                    "$in": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      [
+                        "running",
+                        "generating"
+                      ]
+                    ]
+                  },
+                  "then": "processing"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "succeeded"
+                    ]
+                  },
+                  "then": "succeeded"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "cancelled"
+                    ]
+                  },
+                  "then": "cancelled"
+                },
+                {
+                  "when": {
+                    "$in": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      [
+                        "failed",
+                        "blocked"
+                      ]
+                    ]
+                  },
+                  "then": "failed"
+                }
+              ],
+              "default": {
+                "$ref": "response.task.status"
+              }
+            }
+          },
+          "message": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.error_message"
+              },
+              {
+                "$ref": "response.error.message"
+              },
+              {
+                "$ref": "response.Message"
+              },
+              {
+                "$ref": "response.message"
+              }
+            ]
+          },
+          "images": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.output_url"
+              },
+              {
+                "$ref": "response.output_url"
+              }
+            ]
+          },
+          "usage": {
+            "point_cost": {
+              "$ref": "response.task.point_cost"
+            },
+            "point_status": {
+              "$ref": "response.task.point_status"
+            },
+            "output_size": {
+              "$ref": "response.task.output_size"
+            },
+            "effective_prompt": {
+              "$ref": "response.task.effective_prompt"
+            }
+          },
+          "resultEphemeral": true,
+          "errorPaths": [
+            "RetCode",
+            "error.code",
+            "error.type"
+          ]
+        }
+      },
+      {
+        "id": "compshare-indextts",
+        "label": "Compshare IndexTTS",
+        "capabilities": [
+          "audio"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation",
+          "agent"
+        ],
+        "baseUrl": "https://cp.compshare.cn",
+        "requiresPublicMediaUrls": false,
+        "idempotentCreate": true,
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "parameters": [
+          {
+            "name": "model",
+            "type": "string",
+            "required": true,
+            "mapping": "model",
+            "description": "indextts2.5 或 indextts2。"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": true,
+            "mapping": "text",
+            "description": "正文，最多 2000 Unicode 字符。"
+          },
+          {
+            "name": "voice_source",
+            "type": "string",
+            "mapping": "voice.source",
+            "description": "preset 或 custom，默认 preset。"
+          },
+          {
+            "name": "voice_id",
+            "type": "string",
+            "mapping": "voice.voice_id",
+            "description": "有效音色 ID；来源 extra.audioVoice 或 providerOptions。"
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "mapping": "language",
+            "description": "ZH、EN、JA、ES、AR；不同模型支持范围不同。"
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "mapping": "speed",
+            "description": "0.5-2.0；0 或空值按 1.0。"
+          },
+          {
+            "name": "emotion_description",
+            "type": "string",
+            "mapping": "emotion_description",
+            "description": "最多 200 字符，来源 extra.audioInstructions。"
+          },
+          {
+            "name": "providerOptions",
+            "type": "object",
+            "mapping": "IndexTTS extensions",
+            "description": "支持 voice_source、voice_id、情绪、读音等扩展字段。"
+          }
+        ],
+        "validations": [
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.model"
+                },
+                [
+                  "indextts2.5",
+                  "indextts2"
+                ]
+              ]
+            },
+            "message": "Compshare IndexTTS 仅支持 indextts2.5 或 indextts2"
+          },
+          {
+            "assert": {
+              "$and": [
+                {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    },
+                    2000
+                  ]
+                }
+              ]
+            },
+            "message": "Compshare IndexTTS 正文必须为 1-2000 个字符"
+          },
+          {
+            "assert": {
+              "$eq": [
+                {
+                  "$len": {
+                    "$ref": "request.audios"
+                  }
+                },
+                0
+              ]
+            },
+            "message": "当前宿主尚不支持 Compshare assetUpload 三段式素材上传，请移除参考音频或升级宿主后再使用"
+          },
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$coalesce": [
+                    {
+                      "$ref": "request.providerOptions.compshare-indextts.voice_source"
+                    },
+                    "preset"
+                  ]
+                },
+                [
+                  "preset",
+                  "custom"
+                ]
+              ]
+            },
+            "message": "Compshare IndexTTS 当前仅支持 preset 或 custom voice_id；asset 音色需要 assetUpload 支持"
+          },
+          {
+            "assert": {
+              "$and": [
+                {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$coalesce": [
+                            {
+                              "$ref": "request.extra.audioVoice"
+                            },
+                            {
+                              "$ref": "request.providerOptions.compshare-indextts.voice_id"
+                            },
+                            ""
+                          ]
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$ne": [
+                    {
+                      "$lower": {
+                        "$trim": {
+                          "$coalesce": [
+                            {
+                              "$ref": "request.extra.audioVoice"
+                            },
+                            {
+                              "$ref": "request.providerOptions.compshare-indextts.voice_id"
+                            },
+                            ""
+                          ]
+                        }
+                      }
+                    },
+                    "alloy"
+                  ]
+                }
+              ]
+            },
+            "message": "Compshare IndexTTS 必须填写有效的 preset 或 custom voice_id，不能使用 OpenAI 默认音色 alloy"
+          },
+          {
+            "assert": {
+              "$if": {
+                "condition": {
+                  "$eq": [
+                    {
+                      "$ref": "request.model"
+                    },
+                    "indextts2"
+                  ]
+                },
+                "then": {
+                  "$in": [
+                    {
+                      "$upper": {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.extra.audioLanguage"
+                          },
+                          "ZH"
+                        ]
+                      }
+                    },
+                    [
+                      "ZH",
+                      "EN"
+                    ]
+                  ]
+                },
+                "else": {
+                  "$in": [
+                    {
+                      "$upper": {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.extra.audioLanguage"
+                          },
+                          "ZH"
+                        ]
+                      }
+                    },
+                    [
+                      "ZH",
+                      "EN",
+                      "JA",
+                      "ES",
+                      "AR"
+                    ]
+                  ]
+                }
+              }
+            },
+            "message": "Compshare IndexTTS language 与所选模型不匹配"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$eq": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.extra.audioSpeed"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$eq": [
+                    {
+                      "$toFloat": {
+                        "$ref": "request.extra.audioSpeed"
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$and": [
+                    {
+                      "$gte": [
+                        {
+                          "$toFloat": {
+                            "$ref": "request.extra.audioSpeed"
+                          }
+                        },
+                        0.5
+                      ]
+                    },
+                    {
+                      "$lte": [
+                        {
+                          "$toFloat": {
+                            "$ref": "request.extra.audioSpeed"
+                          }
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "message": "Compshare IndexTTS speed 必须在 0.5-2.0 之间"
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/audio/v1/speech/jobs",
+          "contentType": "application/json",
+          "headers": {
+            "Idempotency-Key": {
+              "$ref": "request.extra.idempotencyKey"
+            }
+          },
+          "body": {
+            "model": {
+              "$ref": "request.model"
+            },
+            "text": {
+              "$ref": "request.prompt"
+            },
+            "language": {
+              "$upper": {
+                "$coalesce": [
+                  {
+                    "$ref": "request.extra.audioLanguage"
+                  },
+                  "ZH"
+                ]
+              }
+            },
+            "voice": {
+              "source": {
+                "$coalesce": [
+                  {
+                    "$ref": "request.providerOptions.compshare-indextts.voice_source"
+                  },
+                  "preset"
+                ]
+              },
+              "voice_id": {
+                "$coalesce": [
+                  {
+                    "$ref": "request.extra.audioVoice"
+                  },
+                  {
+                    "$ref": "request.providerOptions.compshare-indextts.voice_id"
+                  }
+                ]
+              }
+            },
+            "speed": {
+              "$if": {
+                "condition": {
+                  "$gt": [
+                    {
+                      "$toFloat": {
+                        "$ref": "request.extra.audioSpeed"
+                      }
+                    },
+                    0
+                  ]
+                },
+                "then": {
+                  "$toFloat": {
+                    "$ref": "request.extra.audioSpeed"
+                  }
+                },
+                "else": 1
+              }
+            },
+            "auto_emotion": {
+              "$if": {
+                "condition": {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.extra.audioInstructions"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                "then": false,
+                "else": {
+                  "$coalesce": [
+                    {
+                      "$ref": "request.providerOptions.compshare-indextts.auto_emotion"
+                    },
+                    true
+                  ]
+                }
+              }
+            },
+            "emotion_description": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$gt": [
+                      {
+                        "$len": {
+                          "$trim": {
+                            "$ref": "request.extra.audioInstructions"
+                          }
+                        }
+                      },
+                      0
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.extra.audioInstructions"
+                  },
+                  "else": {
+                    "$ref": "request.providerOptions.compshare-indextts.emotion_description"
+                  }
+                }
+              }
+            },
+            "emotion_strength": {
+              "$omitEmpty": {
+                "$ref": "request.providerOptions.compshare-indextts.emotion_strength"
+              }
+            },
+            "emotion_vector": {
+              "$omitEmpty": {
+                "$ref": "request.providerOptions.compshare-indextts.emotion_vector"
+              }
+            },
+            "emotion_vector_mode": {
+              "$omitEmpty": {
+                "$ref": "request.providerOptions.compshare-indextts.emotion_vector_mode"
+              }
+            },
+            "pronunciations": {
+              "$omitEmpty": {
+                "$ref": "request.providerOptions.compshare-indextts.pronunciations"
+              }
+            }
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/audio/v1/speech/jobs/{{taskId}}"
+        },
+        "cancel": {
+          "method": "POST",
+          "path": "/audio/v1/speech/jobs/{{taskId}}/cancel"
+        },
+        "response": {
+          "taskId": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.task_id"
+              },
+              {
+                "$ref": "response.task_id"
+              },
+              {
+                "$ref": "taskId"
+              }
+            ]
+          },
+          "status": {
+            "$switch": {
+              "cases": [
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "queued"
+                    ]
+                  },
+                  "then": "pending"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "generating"
+                    ]
+                  },
+                  "then": "processing"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "succeeded"
+                    ]
+                  },
+                  "then": "succeeded"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "failed"
+                    ]
+                  },
+                  "then": "failed"
+                },
+                {
+                  "when": {
+                    "$eq": [
+                      {
+                        "$ref": "response.task.status"
+                      },
+                      "cancelled"
+                    ]
+                  },
+                  "then": "cancelled"
+                }
+              ],
+              "default": {
+                "$ref": "response.task.status"
+              }
+            }
+          },
+          "message": {
+            "$coalesce": [
+              {
+                "$ref": "response.task.error_message"
+              },
+              {
+                "$ref": "response.error.message"
+              },
+              {
+                "$ref": "response.Message"
+              },
+              {
+                "$ref": "response.message"
+              }
+            ]
+          },
+          "audios": {
+            "$if": {
+              "condition": {
+                "$ref": "response.task.output_url"
+              },
+              "then": [
+                {
+                  "url": {
+                    "$ref": "response.task.output_url"
+                  },
+                  "mimeType": "audio/wav"
+                }
+              ],
+              "else": null
+            }
+          },
+          "usage": {
+            "model": {
+              "$ref": "response.task.model"
+            },
+            "billable_characters": {
+              "$ref": "response.task.billable_characters"
+            },
+            "point_cost": {
+              "$ref": "response.task.point_cost"
+            },
+            "point_status": {
+              "$ref": "response.task.point_status"
+            },
+            "output_size": {
+              "$ref": "response.task.output_size"
+            }
+          },
+          "resultEphemeral": true,
+          "errorPaths": [
+            "RetCode",
+            "error.code",
+            "error.type"
+          ]
+        }
+      }
+    ]
+  }
+}

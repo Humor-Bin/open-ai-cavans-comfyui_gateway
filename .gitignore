@@ -1,0 +1,30 @@
+# Secrets and local runtime data
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.cookies
+.local/
+/platform/.local/
+/platform/backend/data/
+/data/
+secrets/
+postgres-data/
+redis-data/
+
+# Dependencies and build outputs
+node_modules/
+dist/
+bin/
+*.tsbuildinfo
+*.log
+*.pid
+__pycache__/
+*.pyc
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,317 @@
+{
+  "apiVersion": "yingce.plugin/v2",
+  "id": "yingce-comfyui-gateway",
+  "name": "影策 ComfyUI Gateway",
+  "version": "1.0.1",
+  "author": "影策自研",
+  "description": "通过独立 ComfyUI Gateway 原生 API 提交图片、视频和音频工作流，保留参考图、参考视频、参考音频、画幅、清晰度与帧率。",
+  "documentation": "# 影策 ComfyUI Gateway\n\n该插件只实现影策与独立 ComfyUI Gateway 之间的稳定原生协议。模型 ID 原样作为 Gateway `workflowId`；具体节点、模型、LoRA、采样步数和参数绑定由 Gateway sidecar 维护，影策源码与前端不感知工作流内部结构。\n\n- Create: `POST /v1/tasks`\n- Poll: `GET /v1/tasks/{taskId}`\n- Cancel: `DELETE /v1/tasks/{taskId}`\n- 鉴权：Bearer Token\n- 媒体：宿主以 URL 或 Data URL 原样传给 Gateway；Gateway 负责上传到 ComfyUI\n\n工作流能力、模型文件、分辨率、画幅和参考槽位必须同时存在于 Gateway sidecar 与影策渠道模型能力配置中。",
+  "permissions": [
+    "generation.run",
+    "media.read"
+  ],
+  "configuration": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "secret",
+        "label": "Gateway Token",
+        "required": true
+      }
+    ]
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "local-comfyui-video",
+        "label": "影策 ComfyUI Gateway 原生视频",
+        "kind": "generation",
+        "capabilities": [
+          "video"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation",
+          "agent"
+        ],
+        "baseUrl": "http://117.50.85.34:8188",
+        "requiresPublicMediaUrls": false,
+        "detachedPolling": true,
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "videoReferences": {
+          "layout": "images",
+          "token": "@图片{n}",
+          "dramaTailFrame": "parallel-only",
+          "models": {
+            "h3-i2v": 1,
+            "h3-i2v-first-last": 2,
+            "h3-r2v": 9,
+            "h3-r2v-audio": 9,
+            "h3-r2v-multimodal": 9,
+            "wan21-i2v": 1,
+            "wan22-i2v": 1
+          }
+        },
+        "parameters": [
+          {
+            "name": "model",
+            "type": "string",
+            "required": true,
+            "mapping": "workflowId",
+            "description": "Gateway 工作流 ID。"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": false,
+            "mapping": "prompt",
+            "description": "导演提示词。"
+          },
+          {
+            "name": "images",
+            "type": "media[]",
+            "mapping": "images",
+            "description": "参考图、首帧或尾帧，保留 role、order 和槽位语义。"
+          },
+          {
+            "name": "videos",
+            "type": "media[]",
+            "mapping": "videos",
+            "description": "参考视频或待处理视频。"
+          },
+          {
+            "name": "audios",
+            "type": "media[]",
+            "mapping": "audios",
+            "description": "参考音频或音色。"
+          },
+          {
+            "name": "duration",
+            "type": "integer",
+            "mapping": "duration",
+            "description": "生成时长，单位秒。"
+          },
+          {
+            "name": "aspectRatio",
+            "type": "string",
+            "mapping": "aspectRatio",
+            "description": "画幅比例。"
+          },
+          {
+            "name": "resolution",
+            "type": "string",
+            "mapping": "resolution",
+            "description": "清晰度档位。"
+          },
+          {
+            "name": "fps",
+            "type": "number",
+            "mapping": "fps",
+            "description": "目标帧率。"
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/v1/tasks",
+          "contentType": "application/json",
+          "body": {
+            "workflowId": {
+              "$ref": "request.model"
+            },
+            "capability": "video",
+            "operation": {
+              "$omitEmpty": {
+                "$ref": "request.operation"
+              }
+            },
+            "prompt": {
+              "$omitEmpty": {
+                "$ref": "request.prompt"
+              }
+            },
+            "images": {
+              "$map": {
+                "from": {
+                  "$sortByOrder": {
+                    "$ref": "request.images"
+                  }
+                },
+                "as": "media",
+                "in": {
+                  "id": {
+                    "$ref": "media.id"
+                  },
+                  "url": {
+                    "$ref": "media.url"
+                  },
+                  "dataUrl": {
+                    "$ref": "media.dataUrl"
+                  },
+                  "role": {
+                    "$ref": "media.role"
+                  },
+                  "order": {
+                    "$ref": "media.order"
+                  },
+                  "mimeType": {
+                    "$ref": "media.mimeType"
+                  }
+                }
+              }
+            },
+            "videos": {
+              "$map": {
+                "from": {
+                  "$sortByOrder": {
+                    "$ref": "request.videos"
+                  }
+                },
+                "as": "media",
+                "in": {
+                  "id": {
+                    "$ref": "media.id"
+                  },
+                  "url": {
+                    "$ref": "media.url"
+                  },
+                  "dataUrl": {
+                    "$ref": "media.dataUrl"
+                  },
+                  "role": {
+                    "$ref": "media.role"
+                  },
+                  "order": {
+                    "$ref": "media.order"
+                  },
+                  "mimeType": {
+                    "$ref": "media.mimeType"
+                  }
+                }
+              }
+            },
+            "audios": {
+              "$map": {
+                "from": {
+                  "$sortByOrder": {
+                    "$ref": "request.audios"
+                  }
+                },
+                "as": "media",
+                "in": {
+                  "id": {
+                    "$ref": "media.id"
+                  },
+                  "url": {
+                    "$ref": "media.url"
+                  },
+                  "dataUrl": {
+                    "$ref": "media.dataUrl"
+                  },
+                  "role": {
+                    "$ref": "media.role"
+                  },
+                  "order": {
+                    "$ref": "media.order"
+                  },
+                  "mimeType": {
+                    "$ref": "media.mimeType"
+                  }
+                }
+              }
+            },
+            "duration": {
+              "$omitEmpty": {
+                "$ref": "request.duration"
+              }
+            },
+            "aspectRatio": {
+              "$omitEmpty": {
+                "$ref": "request.aspectRatio"
+              }
+            },
+            "resolution": {
+              "$omitEmpty": {
+                "$ref": "request.resolution"
+              }
+            },
+            "fps": {
+              "$omitEmpty": {
+                "$ref": "request.output.fps"
+              }
+            },
+            "clientId": "yingce"
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/v1/tasks/{{taskId}}",
+          "contentType": "application/json"
+        },
+        "cancel": {
+          "method": "DELETE",
+          "path": "/v1/tasks/{{taskId}}",
+          "contentType": "application/json"
+        },
+        "response": {
+          "taskId": {
+            "$ref": "response.taskId"
+          },
+          "status": {
+            "$ref": "response.status"
+          },
+          "stage": {
+            "$ref": "response.stage"
+          },
+          "queueAhead": {
+            "$ref": "response.queueAhead"
+          },
+          "message": {
+            "$coalesce": [
+              {
+                "$ref": "response.error"
+              },
+              {
+                "$ref": "response.message"
+              }
+            ]
+          },
+          "videos": {
+            "$map": {
+              "from": {
+                "$filter": {
+                  "from": {
+                    "$ref": "response.outputs"
+                  },
+                  "as": "item",
+                  "where": {
+                    "$eq": [
+                      {
+                        "$ref": "item.kind"
+                      },
+                      "video"
+                    ]
+                  }
+                }
+              },
+              "as": "item",
+              "in": {
+                "url": {
+                  "$ref": "item.url"
+                }
+              }
+            }
+          },
+          "errorPaths": [
+            "error"
+          ],
+          "resultEphemeral": true
+        }
+      }
+    ]
+  }
+}

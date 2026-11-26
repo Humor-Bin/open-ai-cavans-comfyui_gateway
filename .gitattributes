@@ -1,0 +1,3 @@
+release/*.yingce-plugin binary
+platform/web/public/** binary
+platform/assets/** binary

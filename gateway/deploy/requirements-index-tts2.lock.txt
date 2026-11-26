@@ -1,0 +1,10 @@
+omegaconf==2.4.0
+modelscope==1.40.3
+descript-audiotools==0.7.2
+WeTextProcessing==1.3.0
+wetext==0.2.1
+matplotlib==3.11.2
+json5==0.17.3
+munch==4.0.0
+ffmpy==1.0.0
+docstring-parser==0.18.0

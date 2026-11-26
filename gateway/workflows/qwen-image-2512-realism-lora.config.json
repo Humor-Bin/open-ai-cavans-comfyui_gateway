@@ -1,0 +1,57 @@
+{
+  "title": "Qwen Image 2512 写实 LoRA",
+  "capability": "image",
+  "operations": [
+    "text_to_image"
+  ],
+  "pool": "image",
+  "catalog_status": "production",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "238:227",
+      "input": "text",
+      "name": "提示词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "width",
+      "source": "width",
+      "node": "238:232",
+      "input": "width",
+      "name": "宽度",
+      "type": "integer",
+      "default": 1024
+    },
+    {
+      "id": "height",
+      "source": "height",
+      "node": "238:232",
+      "input": "height",
+      "name": "高度",
+      "type": "integer",
+      "default": 1024
+    },
+    {
+      "id": "count",
+      "source": "count",
+      "node": "238:232",
+      "input": "batch_size",
+      "name": "数量",
+      "type": "integer",
+      "default": 1
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "238:230",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    }
+  ],
+  "description": "固定 Kook_Qwen_V3 极致真实 LoRA，strength 0.65；建议提示词突出写实摄影、皮肤纹理和自然光。"
+}

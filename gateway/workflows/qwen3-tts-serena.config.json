@@ -1,0 +1,60 @@
+{
+  "title": "Qwen3-TTS Serena 中文旁白",
+  "capability": "audio",
+  "operations": [
+    "text_to_speech"
+  ],
+  "pool": "audio",
+  "catalog_status": "production",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "1",
+      "input": "text",
+      "name": "朗读文本",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "instructions",
+      "source": "instructions",
+      "node": "1",
+      "input": "instruct",
+      "name": "表演指令",
+      "type": "textarea",
+      "default": "自然、清晰、有画面感地朗读"
+    },
+    {
+      "id": "language",
+      "source": "language",
+      "node": "1",
+      "input": "language",
+      "name": "语言",
+      "type": "select",
+      "default": "Chinese",
+      "options": [
+        "Auto",
+        "Chinese",
+        "English",
+        "Japanese",
+        "Korean",
+        "French",
+        "German",
+        "Spanish",
+        "Portuguese",
+        "Russian",
+        "Italian"
+      ]
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "1",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    }
+  ]
+}

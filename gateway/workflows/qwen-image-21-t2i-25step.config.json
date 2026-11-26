@@ -1,0 +1,64 @@
+{
+  "id": "qwen-image-21-t2i-25step",
+  "title": "Qwen Image 2.1 25-step（eggs Original_03）",
+  "capability": "image",
+  "protocol": "local-comfyui-image",
+  "operations": [
+    "text_to_image"
+  ],
+  "pool": "image",
+  "catalog_status": "candidate",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "452",
+      "input": "prompt",
+      "name": "提示词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "width",
+      "source": "width",
+      "node": "456",
+      "input": "width",
+      "name": "宽度",
+      "type": "integer",
+      "default": 1024,
+      "min": 256,
+      "max": 4096
+    },
+    {
+      "id": "height",
+      "source": "height",
+      "node": "456",
+      "input": "height",
+      "name": "高度",
+      "type": "integer",
+      "default": 1024,
+      "min": 256,
+      "max": 4096
+    },
+    {
+      "id": "count",
+      "source": "count",
+      "node": "456",
+      "input": "batch_size",
+      "name": "数量",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "max": 4
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "458",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    }
+  ]
+}
