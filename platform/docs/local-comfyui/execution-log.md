@@ -1171,4 +1171,8 @@ rollback tag: open-ai-canvas-web:server-v1872-pre-video-entry-v3-20261126
 - 以 `Origin: http://localhost:5173` 和真实登录会话调用资产打包：
   返回 200、`Content-Type: application/zip`、正确 ZIP 下载文件名。
 - backend 健康检查通过，数据库 schema 110 不变。
+- 多用户公网访问不应依赖逐个枚举用户本地 Origin；正式入口应保持前端与 `/api`
+  同源，本地开发/隧道地址只作为受控例外，不能使用带 Cookie 的任意来源 CORS。
+- CORS 拒绝日志现记录 method、path、Origin、Host、Forwarded Host 和 request_id，
+  不记录 Cookie、请求正文或密钥。
 

@@ -261,6 +261,15 @@ func cors() (gin.HandlerFunc, error) {
 	return func(c *gin.Context) {
 		origin := strings.TrimSpace(c.GetHeader("Origin"))
 		if origin != "" && !allowedOriginWithPolicy(c, origin, policy) {
+			log.Printf(
+				"cors origin denied method=%s path=%s origin=%q host=%q forwarded_host=%q request_id=%q",
+				c.Request.Method,
+				c.Request.URL.Path,
+				origin,
+				c.Request.Host,
+				c.GetHeader("X-Forwarded-Host"),
+				c.GetHeader("X-Request-ID"),
+			)
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"code": http.StatusForbidden, "data": nil, "msg": "不允许的跨域来源"})
 			return
 		}
