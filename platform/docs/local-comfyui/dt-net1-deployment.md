@@ -92,13 +92,13 @@ http://localhost:3399/
 运行环境同时允许公网 IP 与 SSH 隧道来源。生产数据库密码和完整 DSN 只保存在远端权限为 `0600` 的 `config/.env`：
 
 ```text
-CANVAS_CORS_ORIGINS=http://39.97.254.223:3000,http://localhost:3399,http://127.0.0.1:3399
+CANVAS_CORS_ORIGINS=http://39.97.254.223:3000,http://localhost:3000,http://127.0.0.1:3000,http://localhost:3399,http://127.0.0.1:3399,http://localhost:5173,http://127.0.0.1:5173
 CANVAS_PUBLIC_BASE_URL=http://39.97.254.223:3000
 CANVAS_DATABASE_DRIVER=postgres
 REDIS_URL=redis://redis:6379/0
 ```
 
-`http://39.97.254.223:3000` 与 `http://localhost:3399` 是不同浏览器 Origin。只配置隧道来源时，IP 页面会被 CORS 拒绝。该问题与使用 `docker-compose.local.yml` 构建镜像无关，原因是运行容器的 `CANVAS_CORS_ORIGINS` 未包含实际访问来源。
+`http://39.97.254.223:3000`、SSH 隧道和本地 Vite 前端是不同浏览器 Origin。只配置其中一个时，其他入口会被 CORS 拒绝。该问题与镜像构建无关，原因是运行容器的 `CANVAS_CORS_ORIGINS` 未包含实际访问来源。不要用 `*` 规避；保留明确的受信来源列表。
 
 修改 `.env` 后必须重建 backend 和 web：
 

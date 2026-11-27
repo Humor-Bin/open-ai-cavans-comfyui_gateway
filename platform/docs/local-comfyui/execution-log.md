@@ -1148,3 +1148,27 @@ rollback tag: open-ai-canvas-web:server-v1872-pre-video-entry-v3-20261126
 - 回滚镜像：`open-ai-canvas-backend:server-v1872`；回滚 Compose 环境备份为
   `/shortdrama/deploy/.env.before-ffmpeg-thread-fix-20261127`。
 
+## 2026-11-27：资产打包 CORS 来源回归修复
+
+问题现象：
+
+- 短剧资产打包 POST 在数毫秒内返回 403 和“不允许的跨域来源”，请求未进入业务层。
+- 当前生产 `.env` 只有 `http://39.97.254.223:3000`，但部署文档要求同时支持公网 IP、
+  SSH 隧道和本地前端来源。
+
+修复：
+
+- 恢复明确的受信 Origin 列表：
+  `http://39.97.254.223:3000`、`localhost/127.0.0.1` 的 `3000`、`3399` 和 `5173` 端口。
+- 保留其他来源的 403 拒绝，不启用通配符 CORS。
+- 配置前备份 `.env` 为 `.env.before-cors-asset-package-20261127`。
+
+验证：
+
+- 七个受信 Origin 对资产打包接口均通过 CORS；未登录响应为 401，并返回对应
+  `Access-Control-Allow-Origin`。
+- `http://evil.example` 仍返回 403。
+- 以 `Origin: http://localhost:5173` 和真实登录会话调用资产打包：
+  返回 200、`Content-Type: application/zip`、正确 ZIP 下载文件名。
+- backend 健康检查通过，数据库 schema 110 不变。
+
