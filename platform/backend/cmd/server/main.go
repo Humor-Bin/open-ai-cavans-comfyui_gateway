@@ -260,7 +260,8 @@ func cors() (gin.HandlerFunc, error) {
 	}
 	return func(c *gin.Context) {
 		origin := strings.TrimSpace(c.GetHeader("Origin"))
-		if origin != "" && !allowedOriginWithPolicy(c, origin, policy) {
+		nullOriginDownload := origin == "null" && isArchiveDownloadRequest(c.Request.Method, c.Request.URL.Path)
+		if origin != "" && !nullOriginDownload && !allowedOriginWithPolicy(c, origin, policy) {
 			log.Printf(
 				"cors origin denied method=%s path=%s origin=%q host=%q forwarded_host=%q request_id=%q",
 				c.Request.Method,
@@ -273,7 +274,9 @@ func cors() (gin.HandlerFunc, error) {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"code": http.StatusForbidden, "data": nil, "msg": "不允许的跨域来源"})
 			return
 		}
-		if origin != "" {
+		// Archive downloads use form navigation, not a readable fetch. Let an opaque
+		// sandboxed/file origin reach session auth without granting CORS data access.
+		if origin != "" && !nullOriginDownload {
 			c.Header("Access-Control-Allow-Origin", origin)
 			c.Header("Access-Control-Allow-Credentials", "true")
 			c.Header("Vary", "Origin, Access-Control-Request-Method, Access-Control-Request-Headers")
@@ -288,6 +291,18 @@ func cors() (gin.HandlerFunc, error) {
 		}
 		c.Next()
 	}, nil
+}
+
+func isArchiveDownloadRequest(method string, path string) bool {
+	if method != http.MethodPost {
+		return false
+	}
+	trimmed := strings.Trim(strings.TrimSpace(path), "/")
+	parts := strings.Split(trimmed, "/")
+	if len(parts) == 4 && parts[0] == "api" && parts[1] == "dramas" && parts[3] == "asset-package" {
+		return parts[2] != ""
+	}
+	return len(parts) == 6 && parts[0] == "api" && parts[1] == "dramas" && parts[3] == "episodes" && parts[5] == "jianying-draft" && parts[2] != "" && parts[4] != ""
 }
 
 func allowedOrigin(c *gin.Context, origin string) bool {

@@ -1175,4 +1175,11 @@ rollback tag: open-ai-canvas-web:server-v1872-pre-video-entry-v3-20261126
   同源，本地开发/隧道地址只作为受控例外，不能使用带 Cookie 的任意来源 CORS。
 - CORS 拒绝日志现记录 method、path、Origin、Host、Forwarded Host 和 request_id，
   不记录 Cookie、请求正文或密钥。
+- 复测确认用户浏览器发送的是 `Origin: null`，来源是不透明沙箱/嵌入式页面。普通
+  Origin 白名单无法匹配该值。
+- 资产包和剪映草稿两个表单下载 POST 现在允许 `null` 进入登录校验，但不返回
+  `Access-Control-Allow-Origin: null` 或 `Access-Control-Allow-Credentials`；其他
+  接口的 `null` 来源仍固定返回 403。
+- 验证：真实登录态 + `Origin: null` 的资产包请求返回 200 ZIP；未登录为 401；
+  `/api/tasks` 的 `null` 来源仍为 403。
 

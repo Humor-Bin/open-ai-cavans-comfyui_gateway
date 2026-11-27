@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -96,6 +97,55 @@ func TestAllowedOriginConfiguredListDoesNotFallbackToArbitraryLocalhost(t *testi
 	context.Request = httptest.NewRequest("GET", "http://backend/api/health", nil)
 	if allowedOrigin(context, "http://localhost:3000") {
 		t.Fatal("configured CORS list should disable the implicit localhost fallback")
+	}
+}
+
+func TestNullOriginCanReachArchiveDownloadWithoutReadingCORS(t *testing.T) {
+	t.Setenv("CANVAS_CORS_ORIGINS", "https://app.example.com")
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	middleware, err := cors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	router.Use(middleware)
+	router.POST("/api/dramas/:id/asset-package", func(c *gin.Context) { c.Status(http.StatusUnauthorized) })
+	router.POST("/api/dramas/:id/episodes/:episodeId/jianying-draft", func(c *gin.Context) { c.Status(http.StatusUnauthorized) })
+
+	for _, path := range []string{
+		"/api/dramas/project/asset-package",
+		"/api/dramas/project/episodes/episode/jianying-draft",
+	} {
+		req := httptest.NewRequest(http.MethodPost, "http://backend"+path, nil)
+		req.Header.Set("Origin", "null")
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != http.StatusUnauthorized {
+			t.Fatalf("%s status = %d, want CORS pass then 401", path, rec.Code)
+		}
+		if allow := rec.Header().Get("Access-Control-Allow-Origin"); allow != "" {
+			t.Fatalf("%s exposed null origin through CORS: %q", path, allow)
+		}
+	}
+}
+
+func TestNullOriginRemainsBlockedOutsideArchiveDownloads(t *testing.T) {
+	t.Setenv("CANVAS_CORS_ORIGINS", "https://app.example.com")
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	middleware, err := cors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	router.Use(middleware)
+	router.POST("/api/tasks", func(c *gin.Context) { c.Status(http.StatusUnauthorized) })
+
+	req := httptest.NewRequest(http.MethodPost, "http://backend/api/tasks", nil)
+	req.Header.Set("Origin", "null")
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("status = %d, want 403", rec.Code)
 	}
 }
 
