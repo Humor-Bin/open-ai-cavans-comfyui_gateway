@@ -113,9 +113,13 @@ func TestBuildRenderFFmpegArgsLayout(t *testing.T) {
 			t.Fatalf("args missing %q: %s", want, joined)
 		}
 	}
-	// 每段两个输入：视频 + 音频；末尾输入索引应为 5（3 段 × 2）。
-	if !strings.Contains(joined, "[5:a]") {
-		t.Fatalf("args missing final audio input label [5:a]: %s", joined)
+	// 视频音轨复用同一输入；中间黑场段仍占 lavfi 视频 + 音频两个输入。
+	// 输入布局为 clip-a=0、gap=1/2、clip-b=3。
+	if !strings.Contains(joined, "[3:a]") {
+		t.Fatalf("args missing reused video/audio input label [3:a]: %s", joined)
+	}
+	if strings.Count(joined, "src-0.mp4") != 1 || strings.Count(joined, "src-1.mp4") != 1 {
+		t.Fatalf("video source files must be opened once and reused for audio: %s", joined)
 	}
 	if buildRenderFFmpegArgs(renderPlan{}, "out.mp4") != nil {
 		t.Fatal("args for empty plan: want nil")
@@ -132,6 +136,29 @@ func TestBuildRenderFFmpegArgsSilentFallbackUniqueLabels(t *testing.T) {
 	// 两段均无音轨：静音源标签必须按片段唯一，否则 filter_complex 报错。
 	if !strings.Contains(joined, "[silent0]") || !strings.Contains(joined, "[silent1]") {
 		t.Fatalf("silent labels not unique: %s", joined)
+	}
+}
+
+func TestBuildRenderFFmpegArgsBoundsThreadsForManyClips(t *testing.T) {
+	segments := make([]renderSegment, 0, 30)
+	for index := range 30 {
+		segments = append(segments, renderSegment{
+			Kind:       "video",
+			DurationMs: 1000,
+			Source:     &renderSource{Path: "src-" + string(rune('a'+index)) + ".mp4", HasAudio: true},
+		})
+	}
+	args := buildRenderFFmpegArgs(renderPlan{Segments: segments, Width: 1080, Height: 1920}, "out.mp4")
+	joined := strings.Join(args, " ")
+
+	if !strings.Contains(joined, "-filter_threads 1") {
+		t.Fatalf("filter threads are not bounded: %s", joined)
+	}
+	if !strings.Contains(joined, "-filter_complex_threads 1") {
+		t.Fatalf("complex filter threads are not bounded: %s", joined)
+	}
+	if got, want := strings.Count(joined, "-threads 1"), len(segments)+1; got != want {
+		t.Fatalf("bounded -threads count = %d, want %d (one input per clip plus encoder)", got, want)
 	}
 }
 
@@ -199,7 +226,7 @@ func TestBuildRenderFFmpegArgsChoosesCropOrPadPerSegment(t *testing.T) {
 		}
 	}
 	crop := "[0:v]fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1"
-	pad := "[2:v]fps=30,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1"
+	pad := "[1:v]fps=30,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1"
 	if !strings.Contains(filter, crop) || !strings.Contains(filter, pad) {
 		t.Fatalf("filter graph does not crop the near-aspect clip and pad the other:\n%s", filter)
 	}

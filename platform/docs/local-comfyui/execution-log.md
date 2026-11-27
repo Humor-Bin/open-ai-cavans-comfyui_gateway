@@ -1103,3 +1103,48 @@ rollback tag: open-ai-canvas-web:server-v1872-pre-video-entry-v3-20261126
   `comfyui-gateway/backups/comfyui-gateway-before-compound-resolution-fix-20261126`；
   backend/web 回滚标签均为 `pre-20261126-video-resolution-fix`。
 
+## 2026-11-27：长成片 FFmpeg PID 与内存修复
+
+问题现象：
+
+- 30 段、约 259 秒的短剧成片在渲染阶段失败，报
+  `pthread_create() failed: Resource temporarily unavailable`。
+- 初次限制线程后错误变为 FFmpeg 被 cgroup OOM 静默杀掉，旧任务错误只保留最后
+  400 字节，页面看不到真实原因。
+
+根因：
+
+1. 旧实现为每个视频片段同时打开“视频输入”和“音频输入”两次同一文件，30 段形成
+   60 个输入；FFmpeg 自动线程数与容器 `pids_limit=160` 冲突。
+2. 即使改成单输入，一次性在复杂滤镜图中解码 30 个 1472×2560 镜头，仍会把 640 MiB
+   容器内存推到上限。内核 `memory.events` 明确记录 `oom_kill=1`。
+
+修复：
+
+- 一个视频只开一个输入，画面和音轨复用；输入、滤镜和编码线程均固定为 1。
+- 时间线按最多 4 段分批归一化，批次完成后释放解码器。
+- 最终通过 concat 清单复制视频流，独立音频轨在最终低内存阶段混音。
+- FFmpeg 使用 `-hide_banner -loglevel error`，任务错误保留 stderr 首尾各 1000 字节。
+- 任务进度增加“正在渲染分段 n/m”和“正在拼接成片”。
+
+真实回归：
+
+- 原失败 Task `471b5e4ad250926feee86b98c31eb806` 重试成功，最终状态
+  `succeeded / 渲染完成 / 100%`。
+- 成片资源 `c8dad339051d18a535c19307a7549bf2`，88,874,738 字节。
+- `ffprobe`：1080×1920、H.264 + AAC、44.1 kHz 双声道、259.223 秒。
+- 对成片执行完整解码到 null sink，退出码为 0。
+- 渲染期间后端内存峰值低于 640 MiB，任务结束时约 280 MiB；当前容器的
+  `memory.events` 为 `oom_kill 0`。
+
+部署：
+
+- backend 镜像：
+  `open-ai-canvas-backend:ffmpeg-chunk4-render-schema110-20261127`。
+- schema：程序支持 110，数据库当前 110。
+- 插件：`autodl-comfyui@2.6.3`，插件目录与插件包摘要保持现网源一致。
+- 数据库备份：
+  `/shortdrama/backups/orchestration-db-20261127-120044.sql.gz`。
+- 回滚镜像：`open-ai-canvas-backend:server-v1872`；回滚 Compose 环境备份为
+  `/shortdrama/deploy/.env.before-ffmpeg-thread-fix-20261127`。
+

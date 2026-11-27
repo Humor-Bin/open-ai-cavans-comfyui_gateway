@@ -223,30 +223,46 @@ func buildRenderFFmpegArgs(plan renderPlan, target string) []string {
 	width, height := plan.size()
 	black := fmt.Sprintf("color=c=black:s=%dx%d:r=%d", width, height, renderFPS)
 	silence := fmt.Sprintf("anullsrc=r=%d:cl=stereo", renderSampleRate)
-	args := []string{"-nostdin", "-y"}
-	for _, seg := range plan.Segments {
+	// 长成片会一次打开数十个解码器。容器 CPU 只有 2 核且 PID 上限有限，
+	// 必须关闭 FFmpeg 的自动线程放大，否则 H.264 解码线程可占满 cgroup。
+	args := []string{"-nostdin", "-y", "-hide_banner", "-loglevel", "error", "-filter_threads", "1", "-filter_complex_threads", "1"}
+	videoInputs := make([]int, len(plan.Segments))
+	audioInputs := make([]int, len(plan.Segments))
+	nextInput := 0
+	for i, seg := range plan.Segments {
 		seconds := fmt.Sprintf("%.3f", float64(seg.DurationMs)/1000)
 		switch {
 		case seg.Kind == "gap" || seg.Source == nil:
 			args = append(args, "-f", "lavfi", "-t", seconds, "-i", black, "-f", "lavfi", "-t", seconds, "-i", silence)
+			videoInputs[i], audioInputs[i] = nextInput, nextInput+1
+			nextInput += 2
 		case seg.Kind == "image":
-			args = append(args, "-loop", "1", "-t", seconds, "-i", seg.Source.Path, "-f", "lavfi", "-t", seconds, "-i", silence)
+			args = append(args, "-threads", "1", "-loop", "1", "-t", seconds, "-i", seg.Source.Path)
+			videoInputs[i], audioInputs[i] = nextInput, -1
+			nextInput++
 		default:
-			for range 2 {
-				// 音频输入复用同一媒体文件；无音轨时改用静音源（见下方滤镜）。
-				if seg.Clip.SourceStartMs > 0 {
-					args = append(args, "-ss", fmt.Sprintf("%.3f", float64(seg.Clip.SourceStartMs)/1000))
-				}
-				args = append(args, "-t", seconds, "-i", seg.Source.Path)
+			// 视频与音频共用同一个解复用器输入。长成片若为音轨重复打开同一文件，
+			// 会把输入实例、文件句柄和解码线程整体翻倍。
+			args = append(args, "-threads", "1")
+			if seg.Clip.SourceStartMs > 0 {
+				args = append(args, "-ss", fmt.Sprintf("%.3f", float64(seg.Clip.SourceStartMs)/1000))
 			}
+			args = append(args, "-t", seconds, "-i", seg.Source.Path)
+			videoInputs[i] = nextInput
+			audioInputs[i] = -1
+			if seg.Source.HasAudio && seg.Clip.Volume >= 0 {
+				audioInputs[i] = nextInput
+			}
+			nextInput++
 		}
 	}
-	overlayBase := len(plan.Segments) * 2
+	overlayBase := nextInput
 	overlays := make([]renderSegment, 0, len(plan.AudioOverlays))
 	for _, overlay := range plan.AudioOverlays {
 		if overlay.Source == nil {
 			continue
 		}
+		args = append(args, "-threads", "1")
 		if overlay.Clip.SourceStartMs > 0 {
 			args = append(args, "-ss", fmt.Sprintf("%.3f", float64(overlay.Clip.SourceStartMs)/1000))
 		}
@@ -257,14 +273,13 @@ func buildRenderFFmpegArgs(plan renderPlan, target string) []string {
 	filters := make([]string, 0, len(plan.Segments)*2+len(overlays)+2)
 	labels := make([]string, 0, len(plan.Segments)*2)
 	for i, seg := range plan.Segments {
-		videoIn, audioIn := 2*i, 2*i+1
+		videoIn, audioIn := videoInputs[i], audioInputs[i]
 		videoLabel, audioLabel := fmt.Sprintf("v%d", i), fmt.Sprintf("a%d", i)
 		duration := float64(seg.DurationMs) / 1000
 		// tpad 用最后一帧补足短于片段时长的素材，trim 再裁到精确时长，保证音画时间轴对齐。
 		scale := renderFitFilter(renderSegmentFit(plan.Fit, seg.Source, width, height), width, height)
 		filters = append(filters, fmt.Sprintf("[%d:v]fps=%d,%s,setsar=1,tpad=stop_mode=clone:stop_duration=%.3f,trim=duration=%.3f,setpts=PTS-STARTPTS%s[%s]", videoIn, renderFPS, scale, duration, duration, renderFadeFilters(seg.Clip, duration), videoLabel))
-		silent := seg.Source != nil && seg.Kind != "image" && (!seg.Source.HasAudio || seg.Clip.Volume < 0)
-		if silent {
+		if audioIn < 0 {
 			silentLabel := fmt.Sprintf("silent%d", i)
 			filters = append(filters, fmt.Sprintf("%s[%s]", silence, silentLabel))
 			filters = append(filters, fmt.Sprintf("[%s]atrim=0:%.3f,asetpts=N/SR/TB[%s]", silentLabel, duration, audioLabel))
@@ -319,6 +334,7 @@ func buildRenderFFmpegArgs(plan renderPlan, target string) []string {
 		"-metadata", "AIGC="+renderAIGCJSON(plan),
 		"-metadata", "comment="+renderAIGCComment,
 		"-movflags", "+faststart+use_metadata_tags",
+		"-threads", "1",
 		"-t", fmt.Sprintf("%.3f", planTotalSeconds(plan)),
 		target,
 	)

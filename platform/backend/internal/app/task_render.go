@@ -59,28 +59,38 @@ func (w *taskWorkerCoordinator) processTimelineRender(task *model.Task, ctx cont
 		seg.Source.HasAudio = hasAudio
 	}
 
-	args := buildRenderFFmpegArgs(plan, filepath.Join(workDir, "render-output.mp4"))
-	if len(args) == 0 {
-		return w.failTimelineTask(task, "渲染失败", "无法生成渲染命令")
-	}
 	if err := w.progress(task, "正在渲染…", 30); err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, ffmpegBin, args...)
-	cmd.Dir = workDir
-	output, runErr := cmd.CombinedOutput()
-	if runErr != nil {
-		detail := strings.TrimSpace(string(output))
-		if len(detail) > 400 {
-			detail = detail[len(detail)-400:]
+	chunks := buildTimelineRenderChunks(plan, workDir)
+	if len(chunks) == 0 {
+		return w.failTimelineTask(task, "渲染失败", "无法生成渲染命令")
+	}
+	for i, chunk := range chunks {
+		if err := runRenderFFmpeg(ctx, ffmpegBin, workDir, buildRenderFFmpegArgs(chunk.Plan, chunk.OutputPath)); err != nil {
+			return w.failTimelineTask(task, "渲染失败", err.Error())
 		}
-		return w.failTimelineTask(task, "渲染失败", fmt.Sprintf("ffmpeg 渲染失败：%s", detail))
+		progress := 30 + (i+1)*45/len(chunks)
+		if err := w.progress(task, fmt.Sprintf("正在渲染分段 %d/%d…", i+1, len(chunks)), progress); err != nil {
+			return err
+		}
+	}
+
+	listPath := filepath.Join(workDir, "render-concat.txt")
+	if err := os.WriteFile(listPath, []byte(buildTimelineConcatList(chunks)), 0o600); err != nil {
+		return w.failTimelineTask(task, "拼接成片失败", "无法生成成片拼接清单")
+	}
+	if err := w.progress(task, "正在拼接成片…", 80); err != nil {
+		return err
+	}
+	renderedPath := filepath.Join(workDir, "render-output.mp4")
+	if err := runRenderFFmpeg(ctx, ffmpegBin, workDir, buildTimelineConcatArgs(plan, listPath, renderedPath)); err != nil {
+		return w.failTimelineTask(task, "拼接成片失败", err.Error())
 	}
 
 	if err := w.progress(task, "写入资源…", 85); err != nil {
 		return err
 	}
-	renderedPath := filepath.Join(workDir, "render-output.mp4")
 	file, err := os.Open(renderedPath)
 	if err != nil {
 		return w.failTimelineTask(task, "读取成片失败", "视频已合成，但读取成片失败："+renderFailureReason(err))
@@ -130,6 +140,27 @@ func (w *taskWorkerCoordinator) processTimelineRender(task *model.Task, ctx cont
 	}
 	s.logInfo(task.UserID, task.ID, fmt.Sprintf("时间线渲染完成，时长 %.1fs", float64(durationMs)/1000), "")
 	return nil
+}
+
+func runRenderFFmpeg(ctx context.Context, ffmpegBin string, workDir string, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("ffmpeg 渲染失败：没有可执行的渲染参数")
+	}
+	cmd := exec.CommandContext(ctx, ffmpegBin, args...)
+	hideCommandWindow(cmd)
+	cmd.Dir = workDir
+	output, runErr := cmd.CombinedOutput()
+	if runErr == nil {
+		return nil
+	}
+	detail := strings.TrimSpace(string(output))
+	if detail == "" {
+		detail = runErr.Error()
+	}
+	if len(detail) > 2000 {
+		detail = detail[:1000] + "\n…\n" + detail[len(detail)-1000:]
+	}
+	return fmt.Errorf("ffmpeg 渲染失败：%s", detail)
 }
 
 func renderSaveFailureMessage(err error) string {
