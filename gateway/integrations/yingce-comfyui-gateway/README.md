@@ -19,6 +19,8 @@
 - 保留 `role`、`order`、`mimeType` 和 Data URL/远程 URL。
 - 发送 `operation`、`duration`、`aspectRatio`、`resolution`、`fps`。
 - Gateway 返回的排队位置、阶段、错误和输出直接映射到影策任务。
+- `h3-r2v-audio-cinematic-upscaled` 最多接收 9 张参考图和 1 段参考音频；
+  电影感 LoRA、采样区间与 latent 2x 由 Gateway 工作流固定，客户端不能覆盖。
 
 ## 维护边界
 

@@ -2,7 +2,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "yingce-comfyui-gateway",
   "name": "影策 ComfyUI Gateway",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "影策自研",
   "description": "通过独立 ComfyUI Gateway 原生 API 提交图片、视频和音频工作流，保留参考图、参考视频、参考音频、画幅、清晰度与帧率。",
   "documentation": "# 影策 ComfyUI Gateway\n\n该插件只实现影策与独立 ComfyUI Gateway 之间的稳定原生协议。模型 ID 原样作为 Gateway `workflowId`；具体节点、模型、LoRA、采样步数和参数绑定由 Gateway sidecar 维护，影策源码与前端不感知工作流内部结构。\n\n- Create: `POST /v1/tasks`\n- Poll: `GET /v1/tasks/{taskId}`\n- Cancel: `DELETE /v1/tasks/{taskId}`\n- 鉴权：Bearer Token\n- 媒体：宿主以 URL 或 Data URL 原样传给 Gateway；Gateway 负责上传到 ComfyUI\n\n工作流能力、模型文件、分辨率、画幅和参考槽位必须同时存在于 Gateway sidecar 与影策渠道模型能力配置中。",
@@ -52,6 +52,7 @@
             "h3-i2v-first-last": 2,
             "h3-r2v": 9,
             "h3-r2v-audio": 9,
+            "h3-r2v-audio-cinematic-upscaled": 9,
             "h3-r2v-multimodal": 9,
             "wan21-i2v": 1,
             "wan22-i2v": 1
