@@ -1253,3 +1253,31 @@ ComfyUI 和平台活动队列均恢复到 0。
 - 部署 Web 镜像 `open-ai-canvas-web:audio-input-fix-20261129`，
   内网与公网健康检查 ready，活动任务为 0。
 
+## 2026-11-29：歌曲时长预设与自定义区间
+
+歌曲设置新增：
+
+- 预设：15、30、60、90、120、180、300 秒。
+- 自定义输入：5–300 秒整数。
+- 默认值：60 秒。
+- MiniMax Music 3 将该值作为最大生成长度；ACE-Step 按指定时长生成。
+
+参数链路：
+
+- 节点/全局状态使用 `audioDurationSeconds` 持久化。
+- 提交任务时写入
+  `metadata.providerOptions.local-comfyui-music.durationSeconds`。
+- 插件映射到 Gateway `/v1/audio/music/tasks.durationSeconds`。
+- 画布音频设置摘要显示歌曲时长。
+- 歌曲模型隐藏不适用的朗读/配音、音色 ID、格式和语速控件。
+
+验证：
+
+- 新增测试覆盖预设与自定义控件、5/300 秒边界、节点持久化和任务
+  providerOptions。
+- `audio-settings-panel` 9 项、画布模型策略 31 项通过。
+- ESLint、TypeScript 和 Vite 生产构建通过。
+- Web 镜像：`open-ai-canvas-web:music-duration-20261129`。
+- 镜像 ID：
+  `sha256:2e98ce79f700ac7ac380fcee42d7defbc63596bc2265625b0cb4a0b66c6c4350`。
+
