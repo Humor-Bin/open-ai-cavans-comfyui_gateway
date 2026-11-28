@@ -26,10 +26,9 @@ Gateway 工作流 sidecar 支持两个发布状态：
 - `production`：进入默认 `/models`，可由影策读取并用于生产任务。
 - `candidate`：只进入 `/v1/catalog` 和 `/models?include_candidates=1`，用于独立验收。
 
-缺省值按 `production` 处理。当前 `/v1/catalog` 共 34 个工作流，全部
-`compatible=true`；默认 `/models` 发布 25 个生产模型，
-`/models?include_candidates=1` 返回 34 个。影策公开目录当前有 33 个媒体模型：
-图片 15、视频 15、音频 3。
+缺省值按 `production` 处理。当前 `/v1/catalog` 共 45 个工作流，全部
+`compatible=true`。影策公开目录当前有 44 个可用媒体模型：
+图片 15、视频 23、音频 6。
 
 ## 生产模型范围
 
@@ -59,6 +58,7 @@ Gateway 工作流 sidecar 支持两个发布状态：
 | `h3-i2v-first-last` | MiniMax H3 首尾帧视频 |
 | `h3-r2v` | MiniMax H3 双参考图视频 |
 | `h3-r2v-audio` | MiniMax H3 参考图 + 参考音色视频 |
+| `h3-r2v-audio-cinematic-upscaled` | H3 音色 + 电影感 LoRA + Latent 2x |
 | `wan21-t2v` | Wan 2.1 文生视频对照组 |
 | `wan21-i2v` | Wan 2.1 图生视频对照组 |
 | `wan22-t2v` | Wan 2.2 T2V + Lightning 4-step |
@@ -71,6 +71,12 @@ Gateway 工作流 sidecar 支持两个发布状态：
 | `qwen3-tts-voice-design` | 多语言、自由音色设计 |
 | `qwen3-tts-serena` | 固定中文女声旁白 |
 | `qwen3-tts-ryan` | 固定中文男声旁白 |
+| `ace-step-1.5-turbo` | ACE-Step 歌词、风格与文本音色 |
+| `ace-step-1.5-turbo-voice-ref` | ACE-Step 参考音频音色 |
+| `minimax-music3` | MiniMax Music 3 完整歌曲与文本音色 |
+
+三条歌曲工作流均已通过影策 `canvas_audio` 平台任务实测；ACE 文本、ACE 参考
+音色和 MiniMax 均输出已保存的 MP3 资源。MiniMax 与 ACE 文本版不接收参考音频。
 
 ## 候选模型
 
@@ -81,14 +87,22 @@ Gateway 工作流 sidecar 支持两个发布状态：
 | `h3-i2v-hq` | I2V 8-step，720p 已实测，可用于严格尾帧候选 |
 | `h3-r2v-cinematic` | Cobijada + Ref2V + 电影感 LoRA，720p 已实测 |
 | `h3-r2v-cinematic-upscaled` | 在 Cinematic 上接入 H3 latent 2x，已实测 |
+| `h3-r2v-audio-cinematic-upscaled` | H3 音色、电影感 LoRA 与 latent 2x，原生与平台真实任务均已通过 |
+| `h3-t2v-quality20` | H3 基础模型 20 步，质量/漂移对照 |
+| `h3-i2v-quality20` | 单首帧 H3 20 步，质量/漂移对照 |
+| `h3-i2v-first-last-quality20` | 首尾帧 H3 20 步 |
+| `h3-r2v-quality20` | 双参考图 H3 20 步 |
+| `h3-r2v-audio-quality20` | 参考图 + 可选音色的 H3 20 步 |
+| `h3-r2v-multimodal-quality20` | 图 + 视频 + 可选音色的 H3 20 步 |
+| `h3-r2v-cinematic-quality20` | H3 20 步 + 电影感 LoRA |
 | `qwen-image-21-t2i-25step` | eggs `Original_03` 的 Qwen Image 2.1 25-step |
 | `krea2-charactercard-two-pass` | eggs CharacterCard 两阶段 latent 放大 |
 | `image-upscale-omnisr` | OmniSR x4 图片后处理 |
 | `video-frame-interpolation-2x` | eggs 官方 FILM 2x 补帧 |
 
 候选模型不能通过把参考视频或音频伪装成图片字段来绕过合同。质量对比所需的
-图片/视频候选已显式导入影策渠道。参考视频已由原生插件
-`yingce-comfyui-gateway@1.0.1` 补齐；IndexTTS2 仍需独立音频插件。
+图片/视频候选已显式导入影策渠道。Gateway 原生插件当前为
+`yingce-comfyui-gateway@1.0.2`；IndexTTS2 仍需独立音频插件。
 
 ## 已通过的真实任务
 
@@ -104,6 +118,8 @@ Gateway 工作流 sidecar 支持两个发布状态：
   音频输入而保持候选状态。
 - H3 T2V HQ 1080p、H3 I2V HQ 720p、Cinematic 720p、
   Cinematic latent 2x、OmniSR x4 和 FILM 2x 均通过 Gateway 原生真实生成。
+- H3 音色电影级 latent 2x 通过 1 图 + 1 音色、9 图 + 1 音色和平台
+  `canvas_video` 三条真实任务；平台任务可停止且 ComfyUI 队列清零。
 - `h3-r2v-multimodal` 通过影策原生插件完成 1 图 + 1 参考视频任务，输出
   480×864、24 fps、5.166688 秒、H.264+AAC，资源
   `443dd8bc6abfdd264973cf497087b8d5`。

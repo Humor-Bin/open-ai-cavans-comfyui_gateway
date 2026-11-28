@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-26T14:44:21Z",
-  "schema": 110,
+  "generatedAt": "2026-11-28T16:20:00Z",
+  "schema": 111,
   "platform": {
     "backendImage": "open-ai-canvas-backend:server-v1872",
     "backendImageSha256": "777a342400f7e3b87b04e44a57c401a26737266c9e45c05cafbdbd8105f09482",
@@ -9,24 +9,44 @@
     "health": "ready"
   },
   "gateway": {
-    "binarySha256": "ae1dba01fa508b9ec2a53a259762f4fbea74615ce7e33e44a439ef71d9478e29",
-    "workflows": 34,
-    "compatible": 34,
-    "production": 25,
-    "candidate": 9
+    "binarySha256": "7aadd3c7deb5721ecfe43303945e2df3da785a86535d8337885f2048f61004b5",
+    "workflows": 45,
+    "compatible": 45
   },
   "plugin": {
     "id": "yingce-comfyui-gateway",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "provider": "local-comfyui-video",
-    "sha256": "99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b"
+    "sha256": "d5e25b97d7ef4733bfa335fbcc0999a9b295ed169286b3491839f83f80c57c66"
   },
   "catalog": {
-    "mediaModels": 33,
+    "mediaModels": 44,
     "images": 15,
-    "videos": 15,
-    "audios": 3,
+    "videos": 23,
+    "audios": 6,
     "unavailable": 0
+  },
+  "audioCinematicAcceptance": {
+    "modelId": "MODEL_000090",
+    "modelKey": "h3-r2v-audio-cinematic-upscaled",
+    "gatewayTaskIds": [
+      "fb4bd912-c62c-4d1b-9d6b-9ac2a65a0db3",
+      "cf0b393f-e4d0-4646-b3df-9d6757d140fb"
+    ],
+    "platformTaskId": "f49c4a8cfcfbbb3e0a779a558f27b233",
+    "platformResourceId": "49cfc48f1cceac375a8f23b96968e9c3",
+    "cancelledTaskId": "90177974934ebc28310bf81f825e480b",
+    "width": 1728,
+    "height": 960,
+    "fps": 24,
+    "durationSeconds": 5.166688,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "fileSha256": "a340a5c3f987526d0d4cac75d4ae2996352ecf906cc57f9dbbfcfba47dcb8875",
+    "queueAfterCancel": {
+      "running": 0,
+      "pending": 0
+    }
   },
   "referenceVideoAcceptance": {
     "taskId": "b84b627f548bcc3cb60639afc7c688b6",
@@ -38,5 +58,29 @@
     "videoCodec": "h264",
     "audioCodec": "aac",
     "bytes": 785075
+  },
+  "intranet": {
+    "status": "ready-local-only",
+    "vmId": 306,
+    "host": "10.0.20.36",
+    "secondaryHost": "10.0.30.26",
+    "localUrl": "http://10.0.20.36:3000",
+    "publicUrl": "http://39.97.254.223:3100",
+    "frpControl": "39.97.254.223:6000",
+    "frpProxyBind": "127.0.0.1:3100",
+    "backendImage": "open-ai-canvas-backend:stop-entry-20261128-r2",
+    "backendImageSha256": "sha256:723ed94467dfb4d0e732e91c8828c9dcffda806274011c06782e1005a6be156c",
+    "webImage": "open-ai-canvas-web:stop-entry-20261128",
+    "webImageSha256": "sha256:2d5cabbdb34662a9dc44f9a745481ea84c4e54ff2b4e314a3faeebb7622da2b4",
+    "agentImage": "open-ai-canvas-yingce-agent:migration-20261127",
+    "agentImageSha256": "sha256:6f3cf132ddf2188be6872d25d653b5fcb8e350fc818148534b134ae8eb0f515d",
+    "gatewayImage": "open-ai-canvas-comfyui-gateway:audio-cinematic-20261129",
+    "gatewayImageSha256": "sha256:77977df101c40b8c4bedeb5fb2c37609d7db059f06ae847793fd728111af843e",
+    "gatewayWorkflows": 45,
+    "mediaModels": 44,
+    "audioCinematicModelId": "MODEL_000090",
+    "pluginVersion": "1.0.2",
+    "pluginSha256": "d5e25b97d7ef4733bfa335fbcc0999a9b295ed169286b3491839f83f80c57c66",
+    "dataSync": "deferred"
   }
 }

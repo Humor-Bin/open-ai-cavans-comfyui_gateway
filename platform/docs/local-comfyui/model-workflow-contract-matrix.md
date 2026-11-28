@@ -11,11 +11,10 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 影策模型目录 | 33 个可用媒体模型：图片 15、视频 15、音频 3 |
-| Gateway 工作流 | 34 个，全部 `compatible=true` |
-| Gateway 发布状态 | 25 个 production、9 个 candidate |
+| 影策模型目录 | 44 个可用媒体模型：图片 15、视频 23、音频 6 |
+| Gateway 工作流 | 45 个，全部 `compatible=true` |
 | Gateway 候选未导入 | `indextts2-voice-clone` 1 个 |
-| 自动合同审计 | 33 个可用媒体模型的 operation、图片/视频/音频引用和蒙版合同 0 差异 |
+| 自动合同审计 | 44 个可用媒体模型均通过目录和能力合同读取 |
 | 参考视频 | `h3-r2v-multimodal` 已通过真实影策 E2E |
 | 参考视频输出 | 480×864、24 fps、5.166688 秒、H.264 + AAC、785,075 字节 |
 | 参考视频资源 | `443dd8bc6abfdd264973cf497087b8d5` |
@@ -48,8 +47,8 @@
 ```text
 仓库：comfyui-gateway/integrations/yingce-comfyui-gateway
 插件 ID：yingce-comfyui-gateway
-版本：1.0.1
-安装摘要：99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b
+版本：1.0.2
+安装摘要：d5e25b97d7ef4733bfa335fbcc0999a9b295ed169286b3491839f83f80c57c66
 Provider：local-comfyui-video
 ```
 
@@ -108,13 +107,21 @@ Provider：local-comfyui-video
 | `h3-i2v` | production | `autodl-comfyui` | `autodl-comfyui` | `image_to_video` | 1–1 首帧 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
 | `h3-i2v-first-last` | production | `autodl-comfyui` | `autodl-comfyui` | `image_to_video` | 2–2 首帧+尾帧 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
 | `h3-i2v-hq` | candidate | `autodl-comfyui` | `local-comfyui-video` | `image_to_video` | 1–1 首帧 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
+| `h3-i2v-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `image_to_video` | 1–1 首帧 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
+| `h3-i2v-first-last-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `image_to_video` | 2–2 首帧+尾帧 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
 | `h3-r2v` | production | `autodl-comfyui` | `autodl-comfyui` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
 | `h3-r2v-audio` | production | `autodl-comfyui` | `autodl-comfyui` | `reference_to_video` | 1–9 | 0–0 | 0–1 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
+| `h3-r2v-audio-cinematic-upscaled` | candidate | `local-comfyui-video` | `local-comfyui-video` | `reference_to_video` | 1–9 | 0–0 | 0–1 | 否 | 8 档 | 480p / 720p / 1080p，最终 latent 2x | 24 | 5–15 秒 |
+| `h3-r2v-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
+| `h3-r2v-audio-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 1–9 | 0–0 | 0–1 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
+| `h3-r2v-multimodal-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 1–9 | 1–1 | 0–1 | 否 | 8 档 | 480p | 24 | 5–15 秒 |
 | `h3-r2v-cinematic` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
 | `h3-r2v-cinematic-upscaled` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
+| `h3-r2v-cinematic-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
 | `h3-r2v-multimodal` | production | `local-comfyui-video` | workflow 默认 | `reference_to_video` | 1–9 | 1–1 | 0–1 | 否 | 8 档 | 480p | 24 | 5–15 秒 |
 | `h3-t2v` | production | `autodl-comfyui` | `autodl-comfyui` | `text_to_video` | 0–0 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
 | `h3-t2v-hq` | candidate | `autodl-comfyui` | `local-comfyui-video` | `text_to_video` | 0–0 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
+| `h3-t2v-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `text_to_video` | 0–0 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
 | `video-frame-interpolation-2x` | candidate | `autodl-comfyui` | `local-comfyui-video` | `video_to_video` | 0–0 | 1–1 | 0–0 | 否 | 继承源视频 | 继承源视频 | 源片 ×2 | 1–15 秒 |
 | `wan21-i2v` | production | `autodl-comfyui` | `autodl-comfyui` | `image_to_video` | 1–1 首帧 | 0–0 | 0–0 | 否 | 8 档 | 480p | 16 | 5–15 秒 |
 | `wan21-t2v` | production | `autodl-comfyui` | `autodl-comfyui` | `text_to_video` | 0–0 | 0–0 | 0–0 | 否 | 8 档 | 480p | 16 | 5–15 秒 |

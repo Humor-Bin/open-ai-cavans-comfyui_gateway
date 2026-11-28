@@ -864,7 +864,7 @@ func TestCatalogReportsWorkflowParametersAndMissingNodeClasses(t *testing.T) {
 	if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Workflows) != 34 {
+	if len(payload.Workflows) != 45 {
 		t.Fatalf("workflows = %d", len(payload.Workflows))
 	}
 	var h3 map[string]any

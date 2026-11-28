@@ -217,7 +217,7 @@
       },
       {
         "id": "autodl-comfyui",
-        "version": "2.5.1",
+        "version": "2.6.3",
         "name": "AutoDL ComfyUI 视频",
         "vendor": "影策社区",
         "categories": [
@@ -890,8 +890,8 @@
         "releases": [
           {
             "pluginId": "autodl-comfyui",
-            "version": "2.5.1",
-            "sha256": "bb64d5a64e6fdf61efcc26304565e0cf6b220cb2654aa77cbf7f6d5daf231b37",
+            "version": "2.6.3",
+            "sha256": "b5ca58d9bbb1e414ad9fba399e1b463c61d80339d7cf8f5585e5a843c67a569c",
             "current": true,
             "create": "POST /api/v1/comfyui/comfyui_workflow/{model}",
             "poll": "GET /api/v1/comfyui/comfyui_workflow/result/{task_id}",
@@ -3371,6 +3371,635 @@
             "pluginId": "autodl-comfyui",
             "version": "2.6.2",
             "sha256": "b2faf177afde6890c0061add5722ca3d2d0d19028ef423fb072fced39b7da4fd",
+            "current": false,
+            "create": "POST /api/v1/comfyui/comfyui_workflow/{model}",
+            "poll": "GET /api/v1/comfyui/comfyui_workflow/result/{task_id}",
+            "imageParameters": null,
+            "workflows": [
+              {
+                "id": "minimax_h3_b99_002",
+                "label": "H3 首尾帧生成视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "736p竖",
+                      "736p横",
+                      "736p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "736p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_b99_001",
+                "label": "H3 文生视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "736p竖",
+                      "736p横",
+                      "736p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "736p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_b99_003_12s",
+                "label": "H3 多图生视频 12 秒",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~12 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "736p竖",
+                      "736p横",
+                      "736p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "736p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_image_audio_to_video_v2_15s",
+                "label": "H3 多图多音频生视频 15 秒",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "480p横",
+                      "768p横"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_lightx2v_v5_15s",
+                "label": "H3 多图生视频 15 秒",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "480p横",
+                      "768p横",
+                      "480p(1:1)",
+                      "768p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_image_audio_to_video_v2",
+                "label": "H3 多图多音频生视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~10 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "1080p竖",
+                      "480p横",
+                      "768p横",
+                      "1080p横"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_image_audio_to_video",
+                "label": "H3 图生视频音频同步",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "audio_duration",
+                    "type": "integer",
+                    "description": "音频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "1080p竖",
+                      "480p横",
+                      "768p横",
+                      "1080p横"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_lightx2v_v5",
+                "label": "H3 多图参考生视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~10 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "1080p竖",
+                      "480p横",
+                      "768p横",
+                      "1080p横",
+                      "480p(1:1)",
+                      "768p(1:1)",
+                      "1080p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_lightx2v_no_pic",
+                "label": "H3 文生视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "480p横",
+                      "768p横"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_lightx2v",
+                "label": "H3 首尾帧生成视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "480p横",
+                      "768p横"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_zm_u24",
+                "label": "H3 ZM U24 多参考视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "480p横",
+                      "768p横",
+                      "480p(1:1)",
+                      "768p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_zm_u08",
+                "label": "H3 ZM U08 多参考视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "480p横",
+                      "768p横",
+                      "480p(1:1)",
+                      "768p(1:1)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "minimax_h3_z0901",
+                "label": "H3 文生视频（高质量直出）",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖(480*864)",
+                      "480p横(864*480)",
+                      "768p竖(768*1344)",
+                      "768p横(1344*768)",
+                      "1088p竖(1088*1920)",
+                      "1088p横(1920*1088)",
+                      "1440p竖(1440*2560)",
+                      "1440p横(2560*1440)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖(768*1344)"
+                }
+              },
+              {
+                "id": "minimax_h3_z0902",
+                "label": "H3 六图生视频（多图一致性创作）",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖(480*864)",
+                      "480p横(864*480)",
+                      "768p竖(768*1376)",
+                      "768p横(1376*768)",
+                      "1088p竖(1088*1920)",
+                      "1088p横(1920*1088)",
+                      "1440p竖(1440*2560)",
+                      "1440p横(2560*1440)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖(768*1376)"
+                }
+              },
+              {
+                "id": "minimax_h3_z0903",
+                "label": "H3 六图三音频生视频（高质量音画融合）",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p竖(480*864)",
+                      "480p横(864*480)",
+                      "768p竖(768*1376)",
+                      "768p横(1376*768)",
+                      "1088p竖(1088*1920)",
+                      "1088p横(1920*1088)",
+                      "1440p竖(1440*2560)",
+                      "1440p横(2560*1440)"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖(768*1376)"
+                }
+              },
+              {
+                "id": "minimax_h3_zm_u30",
+                "label": "H3 ZM U30 多图多音频生视频",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长 1~15 秒",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "values": [
+                      "480p横",
+                      "480p竖",
+                      "768p横",
+                      "768p竖",
+                      "960p横",
+                      "960p竖"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              },
+              {
+                "id": "*",
+                "label": "其他工作流（透传上游模型 ID）",
+                "providerId": "autodl-comfyui",
+                "capability": "video",
+                "parameters": [
+                  {
+                    "name": "prompt",
+                    "type": "string",
+                    "required": true,
+                    "mapping": "prompt"
+                  },
+                  {
+                    "name": "duration",
+                    "type": "integer",
+                    "description": "视频时长（秒），范围以上游工作流为准。",
+                    "mapping": "duration"
+                  },
+                  {
+                    "name": "resolution",
+                    "type": "string",
+                    "description": "默认预设；管理员可输入上游工作流支持的其他分辨率标签。",
+                    "values": [
+                      "480p竖",
+                      "768p竖",
+                      "960p竖",
+                      "480p横",
+                      "768p横",
+                      "960p横"
+                    ],
+                    "mapping": "resolution"
+                  }
+                ],
+                "defaults": {
+                  "duration": 5,
+                  "resolution": "768p竖"
+                }
+              }
+            ]
+          },
+          {
+            "pluginId": "autodl-comfyui",
+            "version": "2.5.1",
+            "sha256": "bb64d5a64e6fdf61efcc26304565e0cf6b220cb2654aa77cbf7f6d5daf231b37",
             "current": false,
             "create": "POST /api/v1/comfyui/comfyui_workflow/{model}",
             "poll": "GET /api/v1/comfyui/comfyui_workflow/result/{task_id}",
@@ -9049,7 +9678,7 @@
       },
       {
         "id": "local-comfyui-video",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "name": "影策 ComfyUI Gateway 原生视频",
         "vendor": "影策自研",
         "categories": [
@@ -9128,8 +9757,8 @@
         "releases": [
           {
             "pluginId": "yingce-comfyui-gateway",
-            "version": "1.0.1",
-            "sha256": "99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b",
+            "version": "1.0.2",
+            "sha256": "d5e25b97d7ef4733bfa335fbcc0999a9b295ed169286b3491839f83f80c57c66",
             "current": true,
             "create": "POST /v1/tasks",
             "poll": "GET /v1/tasks/{task_id}",
@@ -9139,6 +9768,15 @@
             "pluginId": "yingce-comfyui-gateway",
             "version": "1.0.0",
             "sha256": "d8236af39be555c59a8e340abd8b3775f79754003bd5d3a52f8d328b797c5d34",
+            "current": false,
+            "create": "POST /v1/tasks",
+            "poll": "GET /v1/tasks/{task_id}",
+            "imageParameters": null
+          },
+          {
+            "pluginId": "yingce-comfyui-gateway",
+            "version": "1.0.1",
+            "sha256": "99e8c8020d245c0916447e17c47e4a71181304cf2986af9ae5ce1707b250679b",
             "current": false,
             "create": "POST /v1/tasks",
             "poll": "GET /v1/tasks/{task_id}",

@@ -1183,3 +1183,49 @@ rollback tag: open-ai-canvas-web:server-v1872-pre-video-entry-v3-20261126
 - 验证：真实登录态 + `Origin: null` 的资产包请求返回 200 ZIP；未登录为 401；
   `/api/tasks` 的 `null` 来源仍为 403。
 
+## 2026-11-29：H3 音色电影级 Latent 2x 上线
+
+新增 `h3-r2v-audio-cinematic-upscaled`，以 H3 REF2VA 音频基础模型接收
+1–9 张参考图和 0–1 段参考音频，并复用 eggs 对齐的 10 段 `ManualSigmas`、
+REF2V Turbo 分支、`电影感H3-loraV1.0正式版` 和 H3 latent 2x。
+
+音轨保护：
+
+- 生成音频从 latent 放大前的节点 `125` 单独解码。
+- 视频从放大后的节点 `903` 解码。
+- `CreateVideo` 使用放大后画面和放大前音轨重新封装。
+- 放大失败不会回退为未放大视频。
+
+发布：
+
+- Gateway 工作流数 `45`，`compatible=45`。
+- Gateway 镜像：
+  `open-ai-canvas-comfyui-gateway:audio-cinematic-20261129`。
+- Gateway 二进制 SHA256：
+  `7aadd3c7deb5721ecfe43303945e2df3da785a86535d8337885f2048f61004b5`。
+- 插件：`yingce-comfyui-gateway@1.0.2`。
+- 插件 SHA256：
+  `d5e25b97d7ef4733bfa335fbcc0999a9b295ed169286b3491839f83f80c57c66`。
+- 渠道模型：
+  `CHANNEL_000001 / MODEL_000090 / h3-r2v-audio-cinematic-upscaled`。
+
+真实生成：
+
+| 入口 | Task | 输入 | 结果 |
+| --- | --- | --- | --- |
+| Gateway | `fb4bd912-c62c-4d1b-9d6b-9ac2a65a0db3` | 1 图 + 1 音色 | 1728×960、24 fps、5.167 秒、H.264+AAC |
+| Gateway | `cf0b393f-e4d0-4646-b3df-9d6757d140fb` | 9 图 + 1 音色 | 1728×960、24 fps、5.167 秒、H.264+AAC |
+| 平台 | `f49c4a8cfcfbbb3e0a779a558f27b233` | 1 图 + 1 音色 | 成功落库资源 `49cfc48f1cceac375a8f23b96968e9c3` |
+
+平台任务从 `上游排队中`、`正在生成`、采样百分比到 `任务完成` 均能读取。
+15 秒 1080p 测试任务 `90177974934ebc28310bf81f825e480b` 在取得上游任务 ID
+`8cbb4e44-560e-46a5-a59c-2acca440405e` 后停止，平台进入 `cancelled`，
+ComfyUI 和平台活动队列均恢复到 0。
+
+对照证据保存在 `.local/cache/audio-cinematic-acceptance/`：eggs 基准与音频电影级
+模型均为 1728×960、24 fps、H.264+AAC，对照图无明显分辨率、色彩或细节塌缩。
+
+自动化浏览器在包含 296 个素材的创作页加载参考音频时发生渲染进程崩溃；同一认证
+会话通过平台任务 API 完成了模型准入、执行、资源落库和取消验收。后端、Gateway、
+数据库和任务链路均未出现对应错误。
+

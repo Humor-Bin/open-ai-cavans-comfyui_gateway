@@ -10,6 +10,7 @@
 | `h3-i2v-hq` | 8 步，24 fps；Turbo LoRA 开启 | 官方 H3 I2V | 与普通 H3 I2V 同为 8 步，HQ 主要提高分辨率 |
 | `h3-r2v-cinematic` | `ManualSigmas` 10 个采样区间；REF2V Turbo 4-step LoRA 1.0 | `Original_01` 为同一组 10 区间；REF2V Turbo 8-step 768p LoRA 0.75 | sigma 区间一致；基础/加速 LoRA 档位不同 |
 | `h3-r2v-cinematic-upscaled` | 先完成上述 10 区间采样，再做 latent 2x | `Original_01` + 后处理 | sigma 区间一致；放大阶段不增加采样步 |
+| `h3-r2v-audio-cinematic-upscaled` | 音频档 10 区间采样、电影感 LoRA，再做 video latent 2x | `Original_01` 画质后处理 + H3 REF2VA 音频条件 | 音轨在放大前解码；基础模型为 REF2VA |
 | `qwen-image-21-t2i-25step` | 25 步，CFG 1 | `Original_03_Qwen21_T2I` 25 步，CFG 1 | 一致 |
 | `krea2-charactercard-two-pass` | 主采样 10 步 + 细化 5 步，共 15 次采样 | `Krea2_CharacterCard` 10 + 5 | 一致 |
 | `image-upscale-omnisr` | 无扩散采样 | 无 | 纯模型放大 |
@@ -54,6 +55,7 @@
 | `h3-r2v-multimodal` | 4 | H3 REF2V Turbo 4-step | 图片 + 视频 + 可选音色 |
 | `h3-r2v-cinematic` | 10 | REF2V Turbo 4-step 1.0 + 电影感 LoRA 1.0；`ManualSigmas` | sigma 对齐 eggs；加速 LoRA 不同 |
 | `h3-r2v-cinematic-upscaled` | 10 | 同上，之后 latent 2x | sigma 对齐 eggs；加速 LoRA 不同 |
+| `h3-r2v-audio-cinematic-upscaled` | 10 | REF2VA + REF2V Turbo + 电影感 LoRA 1.0；之后 video latent 2x | 音轨从放大前 samples 单独解码 |
 | `wan21-t2v` | 30 | CFG 6，`uni_pc` | Wan 2.1 |
 | `wan21-i2v` | 20 | CFG 6，`uni_pc` | Wan 2.1 |
 | `wan22-t2v` | 4 | 高噪声 2 + 低噪声 2 | 两个 4-step LoRA 分阶段 |
@@ -86,6 +88,24 @@
 | SDXL 微调 | 新建 35-step 候选，CFG 和 sampler 保持一致 |
 | Wan 2.1 | 分别测试 T2V 30→35/40、I2V 20→25/30 |
 | Lightning/Turbo/LightX2V | 通常不要盲目翻倍；这些 LoRA 为低步数训练，先测 1.25x/1.5x |
+
+## H3 20 步质量预设
+
+已新增固定质量档，全部关闭 Turbo LoRA 并使用 H3 基础模型 20 步，
+不向前端开放任意步数：
+
+| 工作流 | 输入合同 | 采样 |
+| --- | --- | --- |
+| `h3-t2v-quality20` | 文生视频 | 20 步基础模型 |
+| `h3-i2v-quality20` | 1 张首帧 | 20 步基础模型 |
+| `h3-i2v-first-last-quality20` | 2 张首尾帧 | 20 步基础模型 |
+| `h3-r2v-quality20` | 2–9 张参考图 | 20 步基础模型 |
+| `h3-r2v-audio-quality20` | 1–9 张参考图，0–1 音频 | 20 步基础模型 |
+| `h3-r2v-multimodal-quality20` | 1–9 图，1 视频，0–1 音频 | 20 步基础模型 |
+| `h3-r2v-cinematic-quality20` | 2–9 张参考图 | 20 步基础模型 + 电影感 LoRA |
+
+Cinematic 质量档不再使用 10 段 `ManualSigmas`，而是切换基础模型并使用
+`BasicScheduler(steps=20)`；原 10 区间 eggs 候选继续保留，用于配方对照。
 
 ## 增加步数选择器
 
