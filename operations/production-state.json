@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T16:20:00Z",
+  "generatedAt": "2026-11-28T16:35:00Z",
   "schema": 111,
   "platform": {
     "backendImage": "open-ai-canvas-backend:server-v1872",
@@ -70,8 +70,8 @@
     "frpProxyBind": "127.0.0.1:3100",
     "backendImage": "open-ai-canvas-backend:stop-entry-20261128-r2",
     "backendImageSha256": "sha256:723ed94467dfb4d0e732e91c8828c9dcffda806274011c06782e1005a6be156c",
-    "webImage": "open-ai-canvas-web:stop-entry-20261128",
-    "webImageSha256": "sha256:2d5cabbdb34662a9dc44f9a745481ea84c4e54ff2b4e314a3faeebb7622da2b4",
+    "webImage": "open-ai-canvas-web:audio-input-fix-20261129",
+    "webImageSha256": "sha256:649f913a29becf944b9c055826d43de4c33e12758176f84467d18cbf3f5b2fda",
     "agentImage": "open-ai-canvas-yingce-agent:migration-20261127",
     "agentImageSha256": "sha256:6f3cf132ddf2188be6872d25d653b5fcb8e350fc818148534b134ae8eb0f515d",
     "gatewayImage": "open-ai-canvas-comfyui-gateway:audio-cinematic-20261129",

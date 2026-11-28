@@ -1229,3 +1229,27 @@ ComfyUI 和平台活动队列均恢复到 0。
 会话通过平台任务 API 完成了模型准入、执行、资源落库和取消验收。后端、Gateway、
 数据库和任务链路均未出现对应错误。
 
+## 2026-11-29：画布图片 + 音频模型兼容修复
+
+问题：
+
+- 画布节点保留旧的 `videoEditOperation=image_to_video`，连接音频后仍优先提交
+  该旧操作。
+- `h3-r2v-audio-cinematic-upscaled`、`h3-r2v-audio` 和
+  `h3-r2v-multimodal` 等只声明 `reference_to_video` 的模型因此被误判为
+  “不支持当前生成模式”。
+
+修复：
+
+- 通用操作仅在目标模型明确支持时保留。
+- 旧操作与目标模型 operations 不兼容时，按当前图片、视频、音频组合重新归一化。
+- 画布最终提交元数据复用模型级操作归一化，避免只修复选择器而仍然提交旧操作。
+
+验证：
+
+- 新增 RED/GREEN 回归测试覆盖“图片 + 音频 + 陈旧图生视频操作”。
+- 4 个相关测试文件共 56 项通过。
+- ESLint、TypeScript 检查和 Vite 生产构建通过。
+- 部署 Web 镜像 `open-ai-canvas-web:audio-input-fix-20261129`，
+  内网与公网健康检查 ready，活动任务为 0。
+
