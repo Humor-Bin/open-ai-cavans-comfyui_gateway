@@ -223,6 +223,47 @@ writeWorkflow("h3-r2v-cinematic-upscaled", upscaled, {
   fields: r2vFields,
 });
 
+const audio = readWorkflow("h3-r2v-audio");
+const audioCinematic = clone(upscaled);
+audioCinematic["127"].inputs.unet_name = audio["127"].inputs.unet_name;
+audioCinematic["128"].inputs.clip_name = audio["128"].inputs.clip_name;
+audioCinematic["152"] = clone(audio["152"]);
+audioCinematic["136"].inputs = {
+  ...audioCinematic["136"].inputs,
+  prompt: ["138", 0],
+  clip: ["128", 0],
+  vae: ["119", 0],
+  audio_vae: ["120", 0],
+  "ref_audios.ref_audio_0": ["152", 0],
+};
+audioCinematic["121"].inputs.samples = ["125", 0];
+audioCinematic["122"].inputs.samples = ["903", 0];
+
+const audioCinematicFields = r2vFields.map((field) =>
+  field.id === "reference_image_2" ? { ...field, required: false } : field,
+);
+const lastImageIndex = audioCinematicFields.findIndex((field) => field.id === "reference_image_9");
+audioCinematicFields.splice(lastImageIndex + 1, 0, {
+  id: "reference_audio",
+  source: "audio",
+  role: "reference_audio",
+  order: 0,
+  node: "152",
+  input: "audio",
+  name: "参考音色",
+  type: "audio",
+});
+
+writeWorkflow("h3-r2v-audio-cinematic-upscaled", audioCinematic, {
+  title: "MiniMax H3 音色电影级 + Latent 2x",
+  capability: "video",
+  protocol: "local-comfyui-video",
+  operations: ["reference_to_video"],
+  pool: "h3-video",
+  catalog_status: "candidate",
+  fields: audioCinematicFields,
+});
+
 const qwen = {
   "451": {
     class_type: "UNETLoader",

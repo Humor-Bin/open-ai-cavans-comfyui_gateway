@@ -240,6 +240,46 @@ func TestRepositoryFrameInterpolationWorkflowUsesFloatFPSOutput(t *testing.T) {
 	}
 }
 
+func TestRepositoryAudioCinematicWorkflowPreservesAudioBeforeUpscale(t *testing.T) {
+	dir := filepath.Join("..", "..", "workflows")
+	registry, err := LoadRegistry([]string{dir})
+	if err != nil {
+		t.Fatalf("LoadRegistry(%s): %v", dir, err)
+	}
+	workflow, err := registry.Get("h3-r2v-audio-cinematic-upscaled")
+	if err != nil {
+		t.Fatal(err)
+	}
+	images := make([]MediaValue, 0, 9)
+	for index := 0; index < 9; index++ {
+		images = append(images, MediaValue{
+			Name:  fmt.Sprintf("reference-%d.png", index+1),
+			Role:  "reference_image",
+			Order: index,
+		})
+	}
+	graph, err := Bind(workflow, BindValues{
+		Prompt: "电影级近景演唱镜头，镜头缓慢推进",
+		Images: images,
+		Audios: []MediaValue{{Name: "voice.wav", Role: "reference_audio", Order: 0}},
+	})
+	if err != nil {
+		t.Fatalf("Bind: %v", err)
+	}
+	h3 := mustGraphNode(t, graph, "136")["inputs"].(map[string]any)
+	if got := graphLinkNode(h3["ref_audios.ref_audio_0"]); got != "152" {
+		t.Fatalf("reference audio node = %q, want 152", got)
+	}
+	audioDecode := mustGraphNode(t, graph, "121")["inputs"].(map[string]any)
+	if got := graphLinkNode(audioDecode["samples"]); got != "125" {
+		t.Fatalf("audio decode input = %q, want pre-upscale node 125", got)
+	}
+	videoDecode := mustGraphNode(t, graph, "122")["inputs"].(map[string]any)
+	if got := graphLinkNode(videoDecode["samples"]); got != "903" {
+		t.Fatalf("video decode input = %q, want upscaled node 903", got)
+	}
+}
+
 func TestRepositoryCandidateH3WorkflowsBind720pAnd1080p(t *testing.T) {
 	dir := filepath.Join("..", "..", "workflows")
 	registry, err := LoadRegistry([]string{dir})

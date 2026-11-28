@@ -208,12 +208,23 @@ func TestRepositoryWorkflowsLoadWithOfficialModelsAndOperations(t *testing.T) {
 		"indextts2-voice-clone":           {"voice_clone"},
 		"h3-r2v-cinematic":                {"reference_to_video"},
 		"h3-r2v-cinematic-upscaled":       {"reference_to_video"},
+		"h3-r2v-audio-cinematic-upscaled": {"reference_to_video"},
 		"h3-t2v-hq":                       {"text_to_video"},
 		"h3-i2v-hq":                       {"image_to_video"},
+		"h3-t2v-quality20":                {"text_to_video"},
+		"h3-i2v-quality20":                {"image_to_video"},
+		"h3-i2v-first-last-quality20":     {"image_to_video"},
+		"h3-r2v-quality20":                {"reference_to_video"},
+		"h3-r2v-audio-quality20":          {"reference_to_video"},
+		"h3-r2v-multimodal-quality20":     {"reference_to_video"},
+		"h3-r2v-cinematic-quality20":      {"reference_to_video"},
 		"qwen-image-21-t2i-25step":        {"text_to_image"},
 		"krea2-charactercard-two-pass":    {"text_to_image"},
 		"image-upscale-omnisr":            {"image_to_image"},
-		"video-frame-interpolation-2x":   {"video_to_video"},
+		"video-frame-interpolation-2x":    {"video_to_video"},
+		"ace-step-1.5-turbo":              {"text_to_music"},
+		"ace-step-1.5-turbo-voice-ref":    {"music_with_reference_voice"},
+		"minimax-music3":                  {"text_to_music"},
 	}
 	list := registry.List()
 	if len(list) != len(expected) {
@@ -243,6 +254,7 @@ func TestRepositoryWorkflowsLoadWithOfficialModelsAndOperations(t *testing.T) {
 	assertWorkflowModel(t, registry, "h3-r2v", "127", "unet_name", "minimax_h3_ref2va_pruned_int8_convrot.safetensors")
 	assertWorkflowModel(t, registry, "h3-i2v-first-last", "105:6", "unet_name", "minimax_h3_fl2va_pruned_int8_convrot.safetensors")
 	assertWorkflowModel(t, registry, "h3-r2v-audio", "127", "unet_name", "minimax_h3_ref2va_pruned_int8_convrot.safetensors")
+	assertWorkflowModel(t, registry, "h3-r2v-audio-cinematic-upscaled", "127", "unet_name", "minimax_h3_ref2va_pruned_int8_convrot.safetensors")
 	assertWorkflowModel(t, registry, "h3-r2v-multimodal", "127", "unet_name", "minimax_h3_ref2va_pruned_int8_convrot.safetensors")
 	assertWorkflowModel(t, registry, "sdxl-base-t2i", "10", "ckpt_name", "SDXL/sd_xl_base_1.0.safetensors")
 	assertWorkflowModel(t, registry, "flux1-schnell-t2i", "10", "unet_name", "flux1-schnell.sft")
