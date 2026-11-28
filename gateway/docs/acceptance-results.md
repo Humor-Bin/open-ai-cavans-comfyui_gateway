@@ -226,3 +226,32 @@ Qwen Image 2.1 与 Krea2 两阶段也已真实成功。
 - 发现 Gateway Supervisor 项为 FATAL、实际由手工进程占用 8188。已平滑替换为
   `shortdrama-comfyui-gateway RUNNING`，父进程为 Supervisor。
 - Gateway 每次修改 sidecar 后必须重启，不能只替换 JSON 文件。
+
+## 2026-11-29：H3 音频电影级与 Latent 2x
+
+新增候选 `h3-r2v-audio-cinematic-upscaled`，使用 REF2VA 音频基础模型、
+eggs 对齐的 10 段 `ManualSigmas`、REF2V Turbo 分支、
+`电影感H3-loraV1.0正式版` 1.0 和 H3 latent 2x。生成音频在放大前从节点
+`125` 解码，视频在放大后从节点 `903` 解码，随后重新封装。
+
+Gateway 预检结果为 `compatible=true`，无缺失模型文件或节点类型。实际任务：
+
+| 工作流 | Gateway Task | 输入 | 输出 |
+| --- | --- | --- | --- |
+| `h3-r2v-audio-cinematic-upscaled` | `fb4bd912-c62c-4d1b-9d6b-9ac2a65a0db3` | 1 图 + 1 音色 | 1728×960、24 fps、5.167 秒、H.264+AAC |
+| `h3-r2v-audio-cinematic-upscaled` | `cf0b393f-e4d0-4646-b3df-9d6757d140fb` | 9 图 + 1 音色 | 1728×960、24 fps、5.167 秒、H.264+AAC |
+| `h3-r2v-cinematic-upscaled` | `e4ea8b90-dec5-4498-b590-0fcd7b932e7e` | 2 图，同图同种子 | 1728×960、24 fps、5.167 秒、H.264+AAC |
+
+文件摘要：
+
+| 文件 | SHA256 |
+| --- | --- |
+| `eggs-baseline.mp4` | `4d00d6c0396c6be4799f52c493664cb958e7974c596cd13e2c8eb731067b3f3a` |
+| `audio-cinematic.mp4` | `a58d87f085b7e5ee577c5e379b7da259c28ac3e2b0ba6545a08b00915f494f10` |
+| `audio-cinematic-9ref.mp4` | `4fbe3104e7c85e2865e9a5d95faa7fe96c23d0c1278853bd2d2e2f3fb6d79787` |
+| `contact-sheet.png` | `bf551dcc39d69d7a1c125a1bd230de5c86d9e9126aab722dcd3bb1123d6114c8` |
+
+三帧对照图第一行为 eggs 基准，第二行为音频电影级模型。两者均为 1728×960、
+24 fps 和 H.264+AAC，未出现分辨率塌缩、帧损坏、无音轨或严重色彩偏移。
+音频模型使用 REF2VA 基础模型，而 eggs 电影档使用 REF2V 基础模型；两者共享
+电影感和放大后处理链路，但不承诺逐像素一致。最终电影感由平台审片确认。
