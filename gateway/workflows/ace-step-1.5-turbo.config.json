@@ -1,0 +1,133 @@
+{
+  "title": "ACE-Step 1.5 Turbo 歌曲（文本音色）",
+  "capability": "audio",
+  "operations": ["text_to_music"],
+  "pool": "audio",
+  "catalog_status": "production",
+  "fields": [
+    {
+      "id": "lyrics",
+      "source": "lyrics",
+      "node": "7",
+      "input": "lyrics",
+      "name": "歌词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "tags",
+      "source": "tags",
+      "node": "11",
+      "input": "value",
+      "name": "风格标签",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "voice_description",
+      "source": "voice_description",
+      "node": "13",
+      "input": "value",
+      "name": "文本音色描述",
+      "type": "textarea"
+    },
+    {
+      "id": "duration",
+      "source": "duration",
+      "node": "7",
+      "input": "duration",
+      "name": "歌曲时长秒",
+      "type": "number",
+      "default": 60,
+      "min": 5,
+      "max": 300,
+      "step": 1
+    },
+    {
+      "id": "latent_duration",
+      "source": "duration",
+      "node": "4",
+      "input": "seconds",
+      "name": "Latent 时长",
+      "type": "number"
+    },
+    {
+      "id": "bpm",
+      "source": "bpm",
+      "node": "7",
+      "input": "bpm",
+      "name": "BPM",
+      "type": "integer",
+      "default": 120,
+      "min": 10,
+      "max": 300,
+      "step": 1
+    },
+    {
+      "id": "language",
+      "source": "language",
+      "node": "7",
+      "input": "language",
+      "name": "歌词语言",
+      "type": "select",
+      "default": "zh",
+      "options": ["zh", "yue", "en", "ja", "ko", "es", "fr", "de"]
+    },
+    {
+      "id": "keyscale",
+      "source": "keyscale",
+      "node": "7",
+      "input": "keyscale",
+      "name": "调性",
+      "type": "select",
+      "default": "D major",
+      "options": [
+        "C major",
+        "D major",
+        "E major",
+        "F major",
+        "G major",
+        "A major",
+        "B major",
+        "C minor",
+        "D minor",
+        "E minor",
+        "F minor",
+        "G minor",
+        "A minor",
+        "B minor"
+      ]
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "7",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    },
+    {
+      "id": "sampler_seed",
+      "source": "seed",
+      "node": "3",
+      "input": "seed",
+      "name": "采样种子",
+      "type": "integer"
+    },
+    {
+      "id": "timesignature",
+      "source": "constant",
+      "node": "7",
+      "input": "timesignature",
+      "default": "4"
+    },
+    {
+      "id": "generate_audio_codes",
+      "source": "constant",
+      "node": "7",
+      "input": "generate_audio_codes",
+      "default": true
+    }
+  ]
+}

@@ -72,6 +72,7 @@
 | `h3-r2v-cinematic` | candidate | 视频 | 720p 真实成功 |
 | `h3-r2v-cinematic-upscaled` | candidate | 视频 | Latent 2x 真实成功 |
 | `h3-r2v-audio-cinematic-upscaled` | candidate | 视频/音色/电影感 | 1 图、9 图与平台 E2E 均真实成功 |
+| `h3-r2v-audio-cinematic-upscaled-source-audio` | candidate | 视频/音色/电影感/原声保留 | 源音频既驱动 H3，也作为最终音轨；待 GPU 验收 |
 | `h3-t2v-quality20` | candidate | 视频 | 20 步基础模型 |
 | `h3-i2v-quality20` | candidate | 视频 | 20 步基础模型 |
 | `h3-i2v-first-last-quality20` | candidate | 视频 | 20 步基础模型 |
@@ -79,6 +80,7 @@
 | `h3-r2v-audio-quality20` | candidate | 视频 | 20 步基础模型 |
 | `h3-r2v-multimodal-quality20` | candidate | 视频 | 20 步基础模型 |
 | `h3-r2v-cinematic-quality20` | candidate | 视频 | 20 步 + 电影感 LoRA |
+| `mv-lipsync-wan22-s2v` | production | 视频/角色/控制视频/音频 | 5 秒平台 E2E；480×864、16 fps、H.264+AAC |
 | `qwen-image-21-t2i-25step` | candidate | 图片 | 25-step 真实成功 |
 | `krea2-charactercard-two-pass` | candidate | 图片 | 两阶段真实成功 |
 | `image-upscale-omnisr` | candidate | 图片 | x4 真实成功 |
@@ -89,7 +91,7 @@
 
 `h3-r2v-multimodal` 已使用图片、视频和音频三参考完成真实生成，输出 480×864、24 fps、5.167 秒、H.264+AAC。`h3-r2v` 系列已支持最多 9 张参考图，可选图片节点会按实际输入裁剪。`h3-r2v-audio` 首轮平台任务输出 10.125 秒，最终扩展验收输出 5.167 秒，均为 24 fps、H.264+AAC；有声音样本时仍可绑定参考音色。`h3-r2v-audio-cinematic-upscaled` 在放大前单独解码音频，视频经电影感 LoRA 与 latent 2x 后重新封装，已输出 1728×960、24 fps、5.167 秒、H.264+AAC。
 
-候选目录现有 17 个工作流，Gateway 总计 45 个，全部通过 `/v1/catalog` 节点和模型
+候选目录现有 18 个工作流，Gateway 总计 47 个，全部通过 `/v1/catalog` 节点和模型
 预检。`h3-t2v-hq` 已验证 1920×1088、24 fps、5.167 秒、H.264+AAC；
 `h3-i2v-hq` 和 `h3-r2v-cinematic` 验证 720p；`h3-r2v-cinematic-upscaled`
 在 480p 输入下经 latent 2x 输出 1728×960。

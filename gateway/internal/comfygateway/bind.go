@@ -253,6 +253,35 @@ func bindValue(field WorkflowField, values BindValues) (any, bool, error) {
 			return nil, false, nil
 		}
 		return value, true, nil
+	case FieldSourceLyrics:
+		value := strings.TrimSpace(values.Lyrics)
+		if value == "" {
+			return nil, false, fmt.Errorf("歌词不能为空")
+		}
+		return values.Lyrics, true, nil
+	case FieldSourceTags:
+		value := strings.TrimSpace(values.Tags)
+		if value == "" {
+			return nil, false, fmt.Errorf("歌曲风格标签不能为空")
+		}
+		return values.Tags, true, nil
+	case FieldSourceVoice:
+		value := strings.TrimSpace(values.VoiceDescription)
+		if value == "" {
+			return nil, false, nil
+		}
+		return value, true, nil
+	case FieldSourceBPM:
+		if values.BPM == nil {
+			return nil, false, nil
+		}
+		return *values.BPM, true, nil
+	case FieldSourceKeyScale:
+		value := strings.TrimSpace(values.KeyScale)
+		if value == "" {
+			return nil, false, nil
+		}
+		return value, true, nil
 	case FieldSourceLanguage:
 		value := strings.TrimSpace(values.Language)
 		if value == "" {

@@ -11,10 +11,10 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 影策模型目录 | 44 个可用媒体模型：图片 15、视频 23、音频 6 |
-| Gateway 工作流 | 45 个，全部 `compatible=true` |
+| 影策模型目录 | 45 个可用媒体模型：图片 15、视频 24、音频 6 |
+| Gateway 工作流 | 46 个，全部 `compatible=true` |
 | Gateway 候选未导入 | `indextts2-voice-clone` 1 个 |
-| 自动合同审计 | 44 个可用媒体模型均通过目录和能力合同读取 |
+| 自动合同审计 | 45 个可用媒体模型均通过目录和能力合同读取 |
 | 参考视频 | `h3-r2v-multimodal` 已通过真实影策 E2E |
 | 参考视频输出 | 480×864、24 fps、5.166688 秒、H.264 + AAC、785,075 字节 |
 | 参考视频资源 | `443dd8bc6abfdd264973cf497087b8d5` |
@@ -112,6 +112,7 @@ Provider：local-comfyui-video
 | `h3-r2v` | production | `autodl-comfyui` | `autodl-comfyui` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
 | `h3-r2v-audio` | production | `autodl-comfyui` | `autodl-comfyui` | `reference_to_video` | 1–9 | 0–0 | 0–1 | 否 | 9:16 / 16:9 | 480p | 24 | 5–15 秒 |
 | `h3-r2v-audio-cinematic-upscaled` | candidate | `local-comfyui-video` | `local-comfyui-video` | `reference_to_video` | 1–9 | 0–0 | 0–1 | 否 | 8 档 | 480p / 720p / 1080p，最终 latent 2x | 24 | 5–15 秒 |
+| `mv-lipsync-wan22-s2v` | production | `local-comfyui-video` | `local-comfyui-video` | `reference_to_video` | 1–1 | 1–1 | 1–1 | 否 | 8 档 | 480p | 16 | 5–8 秒 |
 | `h3-r2v-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 2–9 | 0–0 | 0–0 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
 | `h3-r2v-audio-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 1–9 | 0–0 | 0–1 | 否 | 9:16 / 16:9 | 480p / 720p / 1080p | 24 | 5–15 秒 |
 | `h3-r2v-multimodal-quality20` | candidate | `autodl-comfyui` | `local-comfyui-video` | `reference_to_video` | 1–9 | 1–1 | 0–1 | 否 | 8 档 | 480p | 24 | 5–15 秒 |

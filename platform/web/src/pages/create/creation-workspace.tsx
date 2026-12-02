@@ -40,6 +40,7 @@ import { type CreationReference } from "./creation-references";
 import { creationAttachmentKind, type CreationAttachment, type CreationMode } from "./creation-assets";
 import { countOptions, modeLabels, qualityOptions, resolutionOptions, type CreationShotRailEntry } from "./creation-types";
 import { creationMessageNeedsResultSync } from "./creation-conversations";
+import { creationSubmitReadiness } from "./creation-submit-readiness";
 import "./creation-product.css";
 import "./creation-scrollbars.css";
 import { CreationAttachmentThumbnail, CreationMediaPreviewModal } from "./creation-workspace-messages";
@@ -234,20 +235,26 @@ export function CreationComposer(props: ComposerProps) {
             ),
         [props.attachments],
     );
-    const requiredImages = props.mode === "video" ? props.videoProfile.references.minImages : 0;
-    const requiredVideos = props.mode === "video" ? props.videoProfile.references.minVideos : 0;
-    const requiredAudios = props.mode === "video" ? props.videoProfile.references.minAudios : 0;
-    const missingInputError =
-        referenceCounts.image < requiredImages
-            ? `当前视频模型至少需要 ${requiredImages} 张参考图片，还需添加 ${requiredImages - referenceCounts.image} 张`
-            : referenceCounts.video < requiredVideos
-              ? `当前视频模型至少需要 ${requiredVideos} 个参考视频，还需添加 ${requiredVideos - referenceCounts.video} 个`
-              : referenceCounts.audio < requiredAudios
-                ? `当前视频模型至少需要 ${requiredAudios} 个参考音频，还需添加 ${requiredAudios - referenceCounts.audio} 个`
-                : "";
-    const modelInputError = missingInputError || (props.mode === "image" || props.mode === "video" ? modelCompatibilityError(props.config, props.model, props.modelRequirements) : "");
-    const settingsError = [modelInputError, ...mediaSettingIssues(props.config, props.mode, props.model).map((item) => item.message)].filter(Boolean).join("；");
-    const canSubmit = Boolean(props.prompt.trim()) && !interactionBusy && !settingsError;
+    const modelInputError = props.mode === "image" || props.mode === "video" ? modelCompatibilityError(props.config, props.model, props.modelRequirements) : "";
+    const settingsError = mediaSettingIssues(props.config, props.mode, props.model)
+        .map((item) => item.message)
+        .join("；");
+    const submitReadiness = creationSubmitReadiness({
+        prompt: props.prompt,
+        interactionBusy,
+        attachmentCounts: referenceCounts,
+        minimumReferences:
+            props.mode === "video"
+                ? {
+                      image: props.videoProfile.references.minImages,
+                      video: props.videoProfile.references.minVideos,
+                      audio: props.videoProfile.references.minAudios,
+                  }
+                : { image: 0, video: 0, audio: 0 },
+        validationError: modelInputError,
+        settingsError,
+    });
+    const canSubmit = submitReadiness.canSubmit;
     const creditsEnabled = useUserStore((state) => state.features.creditsEnabled);
     const userId = useUserStore((state) => state.user?.id);
     const priceChannel = resolveModelChannel(props.config, props.model);
@@ -601,7 +608,7 @@ export function CreationComposer(props: ComposerProps) {
                     }
                     onClick={interactionBusy ? undefined : props.onSubmit}
                     aria-label={actionLabel}
-                    title={!canSubmit && !interactionBusy ? modelInputError || settingsError || "输入创作想法后即可生成" : actionLabel}
+                    title={!canSubmit && !interactionBusy ? submitReadiness.reason : actionLabel}
                 >
                     {showWorkingGlow ? <WorkingGlow active color="var(--creation-text)" radius="var(--button-radius)" /> : null}
                     {showCost ? (
@@ -631,9 +638,9 @@ export function CreationComposer(props: ComposerProps) {
                     }}
                 />
             ) : null}
-            {modelInputError ? (
+            {submitReadiness.blockingKind === "reference" || submitReadiness.blockingKind === "model" || submitReadiness.blockingKind === "settings" ? (
                 <p className="px-3 pb-3 text-xs leading-5 text-[var(--status-error)]" role="alert">
-                    {modelInputError}
+                    {submitReadiness.reason}
                 </p>
             ) : null}
             <CreationMediaPreviewModal url={previewUrl} type={previewType} onClose={() => setPreviewUrl("")} />

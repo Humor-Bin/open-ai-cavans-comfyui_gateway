@@ -287,8 +287,32 @@ func (c *ComfyClient) postJSON(ctx context.Context, path string, payload any, op
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	var response any
-	return c.doJSON(req, operation, &response)
+	c.DecorateRequest(req)
+	req.Header.Set("Accept", "application/json")
+	response, err := c.httpClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("连接 ComfyUI %s 失败: %w", operation, err)
+	}
+	defer response.Body.Close()
+	body, readErr := io.ReadAll(io.LimitReader(response.Body, 16<<20))
+	if readErr != nil {
+		return fmt.Errorf("读取 ComfyUI %s 响应失败: %w", operation, readErr)
+	}
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return &ComfyUpstreamError{Operation: operation, StatusCode: response.StatusCode, Body: string(body)}
+	}
+	// ComfyUI's targeted /interrupt endpoint acknowledges with HTTP 200 and an
+	// empty body, unlike its other JSON APIs.
+	if len(bytes.TrimSpace(body)) == 0 {
+		return nil
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.UseNumber()
+	var target any
+	if err := decoder.Decode(&target); err != nil {
+		return fmt.Errorf("解析 ComfyUI %s 响应失败: %w", operation, err)
+	}
+	return nil
 }
 
 func (c *ComfyClient) doJSON(req *http.Request, operation string, target any) error {

@@ -323,6 +323,7 @@ func validFieldSource(source FieldSource) bool {
 		FieldSourceSeed, FieldSourceWidth, FieldSourceHeight, FieldSourceAspectRatio,
 		FieldSourceResolution, FieldSourceDuration, FieldSourceFPS, FieldSourceCount,
 		FieldSourceInstructions, FieldSourceLanguage, FieldSourceSpeed, FieldSourceEmotion,
+		FieldSourceLyrics, FieldSourceTags, FieldSourceVoice, FieldSourceBPM, FieldSourceKeyScale,
 		FieldSourceConstant:
 		return true
 	default:

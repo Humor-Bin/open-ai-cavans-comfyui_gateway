@@ -1,0 +1,18 @@
+[Unit]
+Description=SSH tunnel to remote ComfyUI for Open AI Canvas
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/ssh -NT -p 23 -i /etc/open-ai-canvas-comfyui/ssh_ed25519 -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/open-ai-canvas-comfyui/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 172.17.0.1:18188:127.0.0.1:18188 comfy-tunnel@117.50.85.34
+Restart=always
+RestartSec=5s
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -35,6 +35,11 @@ const (
 	FieldSourceFPS          FieldSource = "fps"
 	FieldSourceCount        FieldSource = "count"
 	FieldSourceInstructions FieldSource = "instructions"
+	FieldSourceLyrics       FieldSource = "lyrics"
+	FieldSourceTags         FieldSource = "tags"
+	FieldSourceVoice        FieldSource = "voice_description"
+	FieldSourceBPM          FieldSource = "bpm"
+	FieldSourceKeyScale     FieldSource = "keyscale"
 	FieldSourceLanguage     FieldSource = "language"
 	FieldSourceSpeed        FieldSource = "speed"
 	FieldSourceEmotion      FieldSource = "emotion"
@@ -109,24 +114,29 @@ type MediaValue struct {
 }
 
 type BindValues struct {
-	Prompt       string
-	Images       []MediaValue
-	Videos       []MediaValue
-	Audios       []MediaValue
-	Mask         *MediaValue
-	Width        *int
-	Height       *int
-	Count        *int
-	Duration     *float64
-	FPS          *float64
-	Seed         *int64
-	AspectRatio  string
-	Resolution   string
-	Instructions string
-	Language     string
-	Speed        *float64
-	Emotion      string
-	Constants    map[string]any
+	Prompt           string
+	Images           []MediaValue
+	Videos           []MediaValue
+	Audios           []MediaValue
+	Mask             *MediaValue
+	Width            *int
+	Height           *int
+	Count            *int
+	Duration         *float64
+	FPS              *float64
+	Seed             *int64
+	AspectRatio      string
+	Resolution       string
+	Instructions     string
+	Lyrics           string
+	Tags             string
+	VoiceDescription string
+	BPM              *int64
+	KeyScale         string
+	Language         string
+	Speed            *float64
+	Emotion          string
+	Constants        map[string]any
 }
 
 type NativeMedia struct {
@@ -140,27 +150,32 @@ type NativeMedia struct {
 }
 
 type NativeCreateRequest struct {
-	WorkflowID   string        `json:"workflowId"`
-	Capability   Capability    `json:"capability,omitempty"`
-	Operation    string        `json:"operation,omitempty"`
-	Prompt       string        `json:"prompt,omitempty"`
-	Images       []NativeMedia `json:"images,omitempty"`
-	Videos       []NativeMedia `json:"videos,omitempty"`
-	Audios       []NativeMedia `json:"audios,omitempty"`
-	Mask         *NativeMedia  `json:"mask,omitempty"`
-	Width        *int          `json:"width,omitempty"`
-	Height       *int          `json:"height,omitempty"`
-	Count        *int          `json:"count,omitempty"`
-	Duration     *float64      `json:"duration,omitempty"`
-	FPS          *float64      `json:"fps,omitempty"`
-	Seed         *int64        `json:"seed,omitempty"`
-	AspectRatio  string        `json:"aspectRatio,omitempty"`
-	Resolution   string        `json:"resolution,omitempty"`
-	Instructions string        `json:"instructions,omitempty"`
-	Language     string        `json:"language,omitempty"`
-	Speed        *float64      `json:"speed,omitempty"`
-	Emotion      string        `json:"emotion,omitempty"`
-	ClientID     string        `json:"clientId,omitempty"`
+	WorkflowID       string        `json:"workflowId"`
+	Capability       Capability    `json:"capability,omitempty"`
+	Operation        string        `json:"operation,omitempty"`
+	Prompt           string        `json:"prompt,omitempty"`
+	Images           []NativeMedia `json:"images,omitempty"`
+	Videos           []NativeMedia `json:"videos,omitempty"`
+	Audios           []NativeMedia `json:"audios,omitempty"`
+	Mask             *NativeMedia  `json:"mask,omitempty"`
+	Width            *int          `json:"width,omitempty"`
+	Height           *int          `json:"height,omitempty"`
+	Count            *int          `json:"count,omitempty"`
+	Duration         *float64      `json:"duration,omitempty"`
+	FPS              *float64      `json:"fps,omitempty"`
+	Seed             *int64        `json:"seed,omitempty"`
+	AspectRatio      string        `json:"aspectRatio,omitempty"`
+	Resolution       string        `json:"resolution,omitempty"`
+	Instructions     string        `json:"instructions,omitempty"`
+	Lyrics           string        `json:"lyrics,omitempty"`
+	Tags             string        `json:"tags,omitempty"`
+	VoiceDescription string        `json:"voiceDescription,omitempty"`
+	BPM              *int64        `json:"bpm,omitempty"`
+	KeyScale         string        `json:"keyScale,omitempty"`
+	Language         string        `json:"language,omitempty"`
+	Speed            *float64      `json:"speed,omitempty"`
+	Emotion          string        `json:"emotion,omitempty"`
+	ClientID         string        `json:"clientId,omitempty"`
 }
 
 func decodeObject(data []byte) (map[string]any, error) {

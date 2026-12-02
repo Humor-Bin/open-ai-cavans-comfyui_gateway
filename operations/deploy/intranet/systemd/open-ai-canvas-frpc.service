@@ -1,0 +1,21 @@
+[Unit]
+Description=FRP client for Open AI Canvas intranet VM
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/frpc -c /etc/open-ai-canvas-frp/frpc.toml
+Restart=always
+RestartSec=3s
+LimitNOFILE=1048576
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/open-ai-canvas-frp
+StandardOutput=append:/var/log/open-ai-canvas-frp/frpc.log
+StandardError=append:/var/log/open-ai-canvas-frp/frpc.log
+
+[Install]
+WantedBy=multi-user.target

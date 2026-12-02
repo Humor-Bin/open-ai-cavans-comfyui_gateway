@@ -49,6 +49,7 @@ type Server struct {
 	clientID        string
 	httpClient      *http.Client
 	tasks           *taskStore
+	progressOnce    sync.Once
 	apiToken        string
 	viewSecret      string
 	publicBaseURL   string
@@ -71,18 +72,21 @@ type RunningHubCreateRequest struct {
 }
 
 type storedTask struct {
-	ID         string
-	WorkflowID string
-	Digest     string
-	Status     string
-	Stage      string
-	QueueAhead int
-	Position   int
-	Outputs    []ComfyOutput
-	Error      string
-	Recovered  bool
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	ID           string
+	WorkflowID   string
+	Digest       string
+	Status       string
+	Stage        string
+	Progress     int
+	ProgressText string
+	NodeID       string
+	QueueAhead   int
+	Position     int
+	Outputs      []ComfyOutput
+	Error        string
+	Recovered    bool
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 type taskStore struct {
@@ -151,6 +155,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/v1/images/edits", protected(s.handleOpenAIImageEdits))
 	mux.HandleFunc("/v1/audio/tasks", protected(s.handleAudioTasks))
 	mux.HandleFunc("/v1/audio/tasks/", protected(s.handleAudioTask))
+	mux.HandleFunc("/v1/audio/music/tasks", protected(s.handleMusicTasks))
+	mux.HandleFunc("/v1/audio/music/tasks/", protected(s.handleMusicTask))
 	mux.HandleFunc("/api/v1/comfyui/comfyui_workflow/", protected(s.handleAutoDLCompat))
 	return mux
 }
@@ -500,23 +506,28 @@ func (s *Server) createNativeTask(ctx context.Context, request NativeCreateReque
 		mask = &uploaded[0]
 	}
 	graph, err := Bind(workflow, BindValues{
-		Prompt:       request.Prompt,
-		Images:       images,
-		Videos:       videos,
-		Audios:       audios,
-		Mask:         mask,
-		Width:        request.Width,
-		Height:       request.Height,
-		Count:        request.Count,
-		Duration:     request.Duration,
-		FPS:          request.FPS,
-		Seed:         request.Seed,
-		AspectRatio:  request.AspectRatio,
-		Resolution:   request.Resolution,
-		Instructions: request.Instructions,
-		Language:     request.Language,
-		Speed:        request.Speed,
-		Emotion:      request.Emotion,
+		Prompt:           request.Prompt,
+		Images:           images,
+		Videos:           videos,
+		Audios:           audios,
+		Mask:             mask,
+		Width:            request.Width,
+		Height:           request.Height,
+		Count:            request.Count,
+		Duration:         request.Duration,
+		FPS:              request.FPS,
+		Seed:             request.Seed,
+		AspectRatio:      request.AspectRatio,
+		Resolution:       request.Resolution,
+		Instructions:     request.Instructions,
+		Lyrics:           request.Lyrics,
+		Tags:             request.Tags,
+		VoiceDescription: request.VoiceDescription,
+		BPM:              request.BPM,
+		KeyScale:         request.KeyScale,
+		Language:         request.Language,
+		Speed:            request.Speed,
+		Emotion:          request.Emotion,
 	})
 	if err != nil {
 		return nil, err
@@ -895,6 +906,9 @@ func (s *Server) uploadNativeURL(ctx context.Context, rawURL string, declaredMIM
 }
 
 func (s *Server) refreshTask(ctx context.Context, task *storedTask) (*storedTask, error) {
+	if task != nil && task.Status == "cancelled" {
+		return task, nil
+	}
 	history, found, err := s.comfy.History(ctx, task.ID)
 	if err != nil {
 		return nil, err
@@ -991,15 +1005,18 @@ func (s *Server) nativeTaskPayload(task *storedTask) map[string]any {
 		})
 	}
 	payload := map[string]any{
-		"taskId":     task.ID,
-		"workflowId": task.WorkflowID,
-		"status":     task.Status,
-		"stage":      task.Stage,
-		"queueAhead": task.QueueAhead,
-		"position":   task.Position,
-		"createdAt":  task.CreatedAt.UTC().Format(time.RFC3339Nano),
-		"updatedAt":  task.UpdatedAt.UTC().Format(time.RFC3339Nano),
-		"outputs":    outputs,
+		"taskId":       task.ID,
+		"workflowId":   task.WorkflowID,
+		"status":       task.Status,
+		"stage":        task.Stage,
+		"progress":     task.Progress,
+		"progressText": task.ProgressText,
+		"nodeId":       task.NodeID,
+		"queueAhead":   task.QueueAhead,
+		"position":     task.Position,
+		"createdAt":    task.CreatedAt.UTC().Format(time.RFC3339Nano),
+		"updatedAt":    task.UpdatedAt.UTC().Format(time.RFC3339Nano),
+		"outputs":      outputs,
 	}
 	if task.Error != "" {
 		payload["error"] = task.Error
@@ -1068,6 +1085,19 @@ func (s *taskStore) UpdateState(id string, status string, outputs []ComfyOutput,
 	if stage != "" {
 		task.Stage = stage
 	}
+	task.UpdatedAt = time.Now()
+}
+
+func (s *taskStore) UpdateProgress(id string, progress int, text string, nodeID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	task := s.tasks[id]
+	if task == nil {
+		return
+	}
+	task.Progress = max(0, min(100, progress))
+	task.ProgressText = text
+	task.NodeID = nodeID
 	task.UpdatedAt = time.Now()
 }
 

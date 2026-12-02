@@ -216,8 +216,167 @@ func (s *Server) handleAudioTask(w http.ResponseWriter, r *http.Request) {
 	writeJSONResponse(w, http.StatusOK, payload)
 }
 
+func (s *Server) handleMusicTasks(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeNativeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "仅支持 POST")
+		return
+	}
+	var request struct {
+		Model            string  `json:"model"`
+		Lyrics           string  `json:"lyrics"`
+		Prompt           string  `json:"prompt"`
+		Input            string  `json:"input"`
+		Tags             string  `json:"tags"`
+		VoiceDescription string  `json:"voiceDescription"`
+		DurationSeconds  float64 `json:"durationSeconds"`
+		Language         string  `json:"language"`
+		BPM              int64   `json:"bpm"`
+		KeyScale         string  `json:"keyScale"`
+		ReferenceAudio   string  `json:"referenceAudio"`
+		Seed             *int64  `json:"seed"`
+	}
+	if err := decodeJSONBody(r, &request); err != nil {
+		writeNativeError(w, http.StatusBadRequest, "invalid_request", err.Error())
+		return
+	}
+	model := strings.TrimSpace(request.Model)
+	lyrics := strings.TrimSpace(firstNonEmpty(request.Lyrics, request.Prompt, request.Input))
+	tags := strings.TrimSpace(request.Tags)
+	voice := strings.TrimSpace(request.VoiceDescription)
+	referenceAudio := strings.TrimSpace(request.ReferenceAudio)
+	if lyrics == "" {
+		writeNativeError(w, http.StatusBadRequest, "invalid_request", "歌词不能为空")
+		return
+	}
+	if tags == "" {
+		tags = voice
+	}
+	if tags == "" {
+		writeNativeError(w, http.StatusBadRequest, "invalid_request", "歌曲风格标签或文本音色描述不能为空")
+		return
+	}
+	switch model {
+	case "ace-step-1.5-turbo", "minimax-music3":
+		if referenceAudio != "" {
+			writeNativeError(w, http.StatusBadRequest, "reference_audio_not_supported", "当前歌曲模型不支持参考音频音色")
+			return
+		}
+	case "ace-step-1.5-turbo-voice-ref":
+		if referenceAudio == "" {
+			writeNativeError(w, http.StatusBadRequest, "reference_audio_required", "参考音色歌曲模型必须提供参考音频")
+			return
+		}
+	default:
+		writeNativeError(w, http.StatusBadRequest, "workflow_not_found", "歌曲模型不存在")
+		return
+	}
+	duration := request.DurationSeconds
+	if duration == 0 {
+		duration = 60
+	}
+	if duration < 5 || duration > 300 {
+		writeNativeError(w, http.StatusBadRequest, "invalid_request", "歌曲时长必须在 5–300 秒之间")
+		return
+	}
+	var bpm *int64
+	if request.BPM > 0 {
+		if request.BPM < 10 || request.BPM > 300 {
+			writeNativeError(w, http.StatusBadRequest, "invalid_request", "BPM 必须在 10–300 之间")
+			return
+		}
+		bpm = &request.BPM
+	}
+	taskRequest := NativeCreateRequest{
+		WorkflowID: model, Capability: CapabilityAudio, Operation: "text_to_music",
+		Lyrics: lyrics, Tags: tags, VoiceDescription: voice, Duration: &duration,
+		Language: strings.TrimSpace(request.Language), BPM: bpm, KeyScale: strings.TrimSpace(request.KeyScale), Seed: request.Seed,
+	}
+	if model == "ace-step-1.5-turbo-voice-ref" {
+		taskRequest.Operation = "music_with_reference_voice"
+		taskRequest.Audios = []NativeMedia{nativeMediaFromValue(referenceAudio, "reference_audio", 0)}
+	}
+	task, err := s.createNativeTask(r.Context(), taskRequest)
+	if err != nil {
+		writeNativeError(w, http.StatusBadRequest, "music_task_failed", err.Error())
+		return
+	}
+	writeJSONResponse(w, http.StatusAccepted, map[string]any{
+		"id": task.ID, "task_id": task.ID, "status": "queued",
+	})
+}
+
+func (s *Server) handleMusicTask(w http.ResponseWriter, r *http.Request) {
+	taskID := strings.TrimSpace(strings.TrimPrefix(r.URL.Path, "/v1/audio/music/tasks/"))
+	if taskID == "" {
+		writeNativeError(w, http.StatusNotFound, "task_not_found", "任务不存在")
+		return
+	}
+	if r.Method == http.MethodDelete {
+		s.handleCompatDelete(w, r, taskID)
+		return
+	}
+	if r.Method != http.MethodGet {
+		writeNativeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "仅支持 GET 或 DELETE")
+		return
+	}
+	task, err := s.taskOrRecover(r.Context(), taskID)
+	if err != nil {
+		writeNativeError(w, http.StatusNotFound, "task_not_found", "任务不存在")
+		return
+	}
+	updated, err := s.refreshTask(r.Context(), task)
+	if err != nil {
+		writeNativeError(w, http.StatusBadGateway, "comfy_poll_failed", err.Error())
+		return
+	}
+	payload := map[string]any{
+		"id": taskID, "task_id": taskID, "status": compatStatus(updated.Status),
+		"progress": updated.Progress, "progressText": updated.ProgressText, "nodeId": updated.NodeID,
+	}
+	if updated.Status == "succeeded" {
+		outputs := outputsByKind(updated.Outputs, CapabilityAudio)
+		if len(outputs) == 0 {
+			payload["status"] = "failed"
+			payload["error"] = map[string]any{"message": "任务完成但没有音频输出", "code": "empty_output"}
+		} else {
+			payload["audio_url"] = s.absoluteURL(r, s.signedViewPath(outputs[0]))
+			payload["output"] = map[string]any{"url": payload["audio_url"]}
+		}
+	}
+	if updated.Status == "failed" {
+		payload["error"] = map[string]any{"message": updated.Error, "code": "workflow_failed"}
+	}
+	writeJSONResponse(w, http.StatusOK, payload)
+}
+
 func (s *Server) handleAutoDLCompat(w http.ResponseWriter, r *http.Request) {
 	const prefix = "/api/v1/comfyui/comfyui_workflow/"
+	if r.Method == http.MethodDelete {
+		taskID := strings.TrimSpace(strings.TrimPrefix(r.URL.Path, prefix+"result/"))
+		if taskID == "" || taskID == r.URL.Path {
+			writeAutoDLError(w, "task_not_found", "任务不存在")
+			return
+		}
+		task := s.tasks.Get(taskID)
+		if task == nil || task.Recovered {
+			writeAutoDLError(w, "task_owner_unknown", "该任务不能安全取消")
+			return
+		}
+		cancelled, err := s.comfy.Cancel(r.Context(), taskID)
+		if err != nil {
+			writeAutoDLError(w, "comfy_cancel_failed", err.Error())
+			return
+		}
+		if cancelled {
+			s.tasks.Update(taskID, "cancelled", nil, "")
+		}
+		writeJSONResponse(w, http.StatusOK, map[string]any{
+			"code": 0,
+			"msg":  "success",
+			"data": map[string]any{"task_id": taskID, "status": "cancelled"},
+		})
+		return
+	}
 	if r.Method == http.MethodGet {
 		taskID := strings.TrimSpace(strings.TrimPrefix(r.URL.Path, prefix+"result/"))
 		if taskID == "" || taskID == r.URL.Path {
@@ -236,6 +395,7 @@ func (s *Server) handleAutoDLCompat(w http.ResponseWriter, r *http.Request) {
 		}
 		data := map[string]any{
 			"task_id": taskID, "status": compatStatus(updated.Status), "message": updated.Error,
+			"progress": updated.Progress, "progress_text": updated.ProgressText, "node_id": updated.NodeID,
 		}
 		if updated.Status == "succeeded" {
 			results := make([]map[string]any, 0, len(updated.Outputs))
@@ -251,7 +411,7 @@ func (s *Server) handleAutoDLCompat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method != http.MethodPost {
-		writeAutoDLError(w, "method_not_allowed", "仅支持 GET 或 POST")
+		writeAutoDLError(w, "method_not_allowed", "仅支持 GET、POST 或 DELETE")
 		return
 	}
 	workflowID := strings.TrimSpace(strings.TrimPrefix(r.URL.Path, prefix))

@@ -69,7 +69,10 @@ describe("creation library button", () => {
         expect(source).toContain("reconcileCreationAttachmentLimits(attachments, mentionReferences, videoReferenceLimits)");
         expect(workspace).toContain("const referencesSupported = props.maxReferences > 0;");
         expect(workspace).not.toContain('props.videoProfile.operations.includes("image_to_video")');
-        expect(workspace).toContain("至少需要 ${requiredImages} 张参考图片");
+        expect(workspace).toContain("const submitReadiness = creationSubmitReadiness({");
+        expect(workspace).toContain("image: props.videoProfile.references.minImages");
+        expect(workspace).toContain("video: props.videoProfile.references.minVideos");
+        expect(workspace).toContain("audio: props.videoProfile.references.minAudios");
     });
 
     test("previews prompt reference images without removing them", () => {

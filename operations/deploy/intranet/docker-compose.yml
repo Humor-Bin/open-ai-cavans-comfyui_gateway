@@ -1,0 +1,177 @@
+name: open-ai-canvas
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: open-ai-canvas-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-open_ai_canvas}
+      POSTGRES_USER: ${POSTGRES_USER:-open_ai_canvas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - ${CANVAS_POSTGRES_DATA_PATH:-/srv/open-ai-canvas/data/postgres}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.2.11-alpine
+    container_name: open-ai-canvas-redis
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - ${CANVAS_REDIS_DATA_PATH:-/srv/open-ai-canvas/data/redis}:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 128m
+    restart: unless-stopped
+
+  migrate:
+    image: ${CANVAS_BACKEND_IMAGE:?CANVAS_BACKEND_IMAGE is required}
+    container_name: open-ai-canvas-migrate
+    entrypoint: ["migrate-schema"]
+    command: ["up"]
+    environment:
+      CANVAS_BACKEND_DATA_DIR: /data
+      CANVAS_DATABASE_DRIVER: postgres
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+    volumes:
+      - ${CANVAS_DATA_PATH:-/srv/open-ai-canvas/data/backend}:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  yingce-agent:
+    image: ${CANVAS_YINGCE_AGENT_IMAGE:?CANVAS_YINGCE_AGENT_IMAGE is required}
+    container_name: open-ai-canvas-yingce-agent
+    environment:
+      YINGCE_AGENT_TOKEN: ${YINGCE_AGENT_TOKEN:?YINGCE_AGENT_TOKEN is required}
+      MAX_CONCURRENT_SESSIONS: ${YINGCE_AGENT_MAX_SESSIONS:-2}
+      YINGCE_AGENT_SESSION_CAP: ${YINGCE_AGENT_SESSION_CAP:-2}
+      NODE_MAX_OLD_SPACE_SIZE: ${YINGCE_AGENT_NODE_MEMORY_MB:-384}
+      YINGCE_AGENT_MAX_QUEUE: ${YINGCE_AGENT_MAX_QUEUE:-8}
+      YINGCE_AGENT_QUEUE_TIMEOUT_SECONDS: ${YINGCE_AGENT_QUEUE_TIMEOUT_SECONDS:-60}
+      YINGCE_AGENT_BODY_TIMEOUT_SECONDS: ${YINGCE_AGENT_BODY_TIMEOUT_SECONDS:-30}
+      YINGCE_AGENT_KILL_GRACE_SECONDS: ${YINGCE_AGENT_KILL_GRACE_SECONDS:-5}
+      YINGCE_AGENT_ORPHAN_TTL_SECONDS: ${YINGCE_AGENT_ORPHAN_TTL_SECONDS:-3600}
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=256m,mode=1777
+    mem_limit: 640m
+    pids_limit: 192
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  comfyui-gateway:
+    build:
+      context: ./gateway
+    image: open-ai-canvas-comfyui-gateway:20261127
+    container_name: open-ai-canvas-comfyui-gateway
+    command:
+      - -listen
+      - 0.0.0.0:8799
+      - -comfy
+      - http://host.docker.internal:18188
+      - -workflows
+      - /workflows
+    env_file:
+      - gateway.env
+    environment:
+      YINGCE_COMFY_PUBLIC_BASE_URL: http://comfyui-gateway:8799
+      YINGCE_COMFY_ALLOWED_IPS: 127.0.0.1/32,172.16.0.0/12
+    volumes:
+      - ${CANVAS_WORKFLOW_DIR:-/srv/open-ai-canvas/gateway/workflows}:/workflows:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8799/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    mem_limit: 256m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    restart: unless-stopped
+
+  backend:
+    image: ${CANVAS_BACKEND_IMAGE:?CANVAS_BACKEND_IMAGE is required}
+    container_name: open-ai-canvas-backend
+    environment:
+      CANVAS_BACKEND_ADDR: ":8080"
+      CANVAS_BACKEND_DATA_DIR: /data
+      CANVAS_AUTO_MIGRATE: "false"
+      CANVAS_SHUTDOWN_TIMEOUT: ${CANVAS_SHUTDOWN_TIMEOUT:-2m}
+      CANVAS_DATABASE_DRIVER: postgres
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      REDIS_URL: redis://redis:6379/0
+      CANVAS_WORKER_CONCURRENCY: ${CANVAS_WORKER_CONCURRENCY:-2}
+      CANVAS_CHANNEL_CONCURRENCY: ${CANVAS_CHANNEL_CONCURRENCY:-2}
+      CANVAS_REGISTRATION_ENABLED: ${CANVAS_REGISTRATION_ENABLED:-false}
+      CANVAS_ALLOW_PRIVATE_UPSTREAMS: "false"
+      CANVAS_ALLOWED_PRIVATE_UPSTREAM_HOSTS: comfyui-gateway
+      CANVAS_CORS_ORIGINS: ${CANVAS_CORS_ORIGINS:?CANVAS_CORS_ORIGINS is required}
+      CANVAS_PUBLIC_BASE_URL: ${CANVAS_PUBLIC_BASE_URL:?CANVAS_PUBLIC_BASE_URL is required}
+      YINGCE_AGENT_URL: http://yingce-agent:8081
+      YINGCE_AGENT_TOKEN: ${YINGCE_AGENT_TOKEN:?YINGCE_AGENT_TOKEN is required}
+      YINGCE_AGENT_BRIDGE_HOST: backend
+      CANVAS_LOG_LEVEL: ${CANVAS_LOG_LEVEL:-info}
+      CANVAS_LOG_FORMAT: ${CANVAS_LOG_FORMAT:-text}
+      GIN_MODE: release
+    volumes:
+      - ${CANVAS_DATA_PATH:-/srv/open-ai-canvas/data/backend}:/data
+    mem_limit: 1g
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      yingce-agent:
+        condition: service_healthy
+      comfyui-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: ${CANVAS_SHUTDOWN_TIMEOUT:-2m}
+
+  web:
+    image: ${CANVAS_WEB_IMAGE:?CANVAS_WEB_IMAGE is required}
+    container_name: open-ai-canvas-web
+    ports:
+      - "${CANVAS_HTTP_BIND:-127.0.0.1}:${CANVAS_HTTP_PORT:-3000}:3000"
+    mem_limit: 128m
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

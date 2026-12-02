@@ -484,6 +484,18 @@ func TestNativeAPICancelsQueuedTask(t *testing.T) {
 	if payload["status"] != "cancelled" {
 		t.Fatalf("payload = %#v", payload)
 	}
+	response, err = http.Get(gateway.URL + "/v1/tasks/cancel-1")
+	if err != nil {
+		t.Fatalf("GET after cancel: %v", err)
+	}
+	defer response.Body.Close()
+	payload = map[string]any{}
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		t.Fatalf("decode after cancel: %v", err)
+	}
+	if payload["status"] != "cancelled" {
+		t.Fatalf("task reverted after cancel: %#v", payload)
+	}
 }
 
 func TestRunningHubOutputsReportsFailedHistory(t *testing.T) {
@@ -864,7 +876,7 @@ func TestCatalogReportsWorkflowParametersAndMissingNodeClasses(t *testing.T) {
 	if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Workflows) != 45 {
+	if len(payload.Workflows) != 46 {
 		t.Fatalf("workflows = %d", len(payload.Workflows))
 	}
 	var h3 map[string]any

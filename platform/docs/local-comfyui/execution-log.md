@@ -1281,3 +1281,95 @@ ComfyUI 和平台活动队列均恢复到 0。
 - 镜像 ID：
   `sha256:2e98ce79f700ac7ac380fcee42d7defbc63596bc2265625b0cb4a0b66c6c4350`。
 
+## 2026-11-29：音色电影级模型 2 图 + 14 秒音频选择修复验收
+
+问题：
+
+- 画布 `B_B2LDc8L6DhI0lLnNEkH` 的视频节点连接 2 张参考图和 1 段
+  `14,028ms` 音频后，`h3-r2v-audio-cinematic-upscaled` 仍显示
+  “不支持图生视频”。
+- 渠道配置为 `MODEL_000090`，只声明 `reference_to_video`，允许 1–9 张
+  参考图、0–1 段参考音频，单个音频最长 15 秒；14 秒音频没有超过限制。
+- 节点残留 `videoEditOperation=image_to_video`，旧操作覆盖了模型自己的
+  `operations`，导致前端兼容性判断误拒绝。
+
+修复与验证：
+
+- 视频模型兼容判断和最终提交元数据统一按目标模型的 `operations` 解释
+  当前素材；图片加音频归一化为 `reference_to_video`。
+- 浏览器加载最终前端后，同一节点的 2 图 + 14 秒音频组合可选中
+  `h3-r2v-audio-cinematic-upscaled`，不再显示“不支持图生视频”。
+- 56 个模型策略相关测试通过；ESLint、TypeScript 和 Vite 生产构建通过。
+- 内网 `http://10.0.20.36:3000` 与公网
+  `http://39.97.254.223:3100` 健康检查 ready，活动任务为 0。
+
+部署：
+
+- Web：`open-ai-canvas-web:video-audio-reference-fix-20261129`
+- 镜像 ID：
+  `sha256:369901387f28b34c1458c17e73578b8f9573b56b8ec9cb1daf0165c993e2b572`
+
+遗留状态：
+
+- 验收时该视频节点仍保留旧 `loading` 状态，且最近任务中不存在对应任务记录；
+  页面提示到任务中心核对结果。这是旧的悬挂节点状态，不是本次模型兼容性
+  失败；正式出片前需在任务中心清除或重试该悬挂任务。
+
+后续复验发现任务提交层仍使用通用素材推断，会把已经归一化的
+`reference_to_video` 再次推回 `image_to_video`。最终修复让任务 payload 也按当前
+模型自己的 `operations` 计算操作：
+
+- 新增回归测试同时断言模型选择、提交 metadata 和顶层 `operation`。
+- `canvas-model-policy`、`model-selection`、`model-picker-groups`、
+  `model-capabilities` 和 `generation-task-audio-mode` 共 62 项测试通过。
+- 部署 Web：`open-ai-canvas-web:video-audio-submit-fix-20261129`。
+- 真实重试任务 `2bec534323e137ab113cb73ef9d34b2f` 以
+  `reference_to_video`、2 图、1 音频提交成功。
+- Gateway 任务 `94b78ed2-fa95-460e-9673-15993eff7615` 完成
+  864×480、24 fps、15.083 秒、H.264+AAC 视频。
+- 目标模型任务 `e9f6cdee761ef15786ae59305b0a887c` 以
+  `h3-r2v-audio-cinematic-upscaled`、`reference_to_video`、2 图、1 音频、
+  1080p、16:9、15 秒成功进入 Gateway 队列，审计结束时仍在正常生成。
+
+## 2026-11-30：MV 唱歌口型重驱动模型上线
+
+新增 ComfyUI 工作流：
+
+- `mv-lipsync-wan22-s2v`
+- Wan 2.2 S2V fp8 单模型，20 步、CFG 5、`uni_pc + simple`
+- 输入：1 张角色参考图、1 段 H3 表演控制视频、1 段歌曲人声
+- 输出：480×864、16 fps、5–8 秒、H.264+AAC
+
+权重与节点：
+
+- S2V 软链接：
+  `/shortdrama/ComfyUI/models/diffusion_models/wan2.2/wan2.2_s2v_14B_fp8_scaled.safetensors`
+  → `/model/HuggingFace/Kijai/WanVideo_comfy_fp8_scaled/S2V/Wan2_2-S2V-14B_fp8_e4m3fn_scaled_KJ.safetensors`
+- 音频编码器：
+  `/shortdrama/ComfyUI/models/audio_encoders/wav2vec2_large_english_fp16.safetensors`
+  → Comfy-Org Wan 2.2 官方配套编码器
+- VAE：`wan_2.1_vae.safetensors`
+- 工作流实际使用 `WanSoundImageToVideo`，控制视频帧来自
+  `LoadVideo -> GetVideoComponents`，音频经 `AudioEncoderEncode` 注入。
+
+真实验收：
+
+- ComfyUI 直连任务 `5881cfcf-2f51-4319-a288-b993a472cb8b` 成功，
+  输出 480×864、16 fps、5.061 秒。
+- 平台任务 `a83ae5cb54673992c57ac73721868de1` 成功，
+  Gateway 任务 `b0c83b83-0faf-40b0-9bf8-1f93f8223b31`，
+  资源 `5dda6a33c14038d8aa3709ceb662aae2`。
+- 平台资源为 480×864、16 fps、5.061995 秒、H.264+AAC、1,140,564 字节。
+- 生产画布模型选择器可见 `MV 唱歌口型重驱动（Wan 2.2 S2V）`，
+  模型合同显示图片 1、视频 1、音频 1；设置仅开放 480P、5–8 秒。
+- Gateway `/v1/catalog` 共 46 个工作流，46 个 `compatible=true`。
+- 模型 `MODEL_000091` 已启用，默认 0 积分价格档 `PTIER_000096`。
+- 内网与公网健康检查 ready，活动任务为 0。
+
+边界：
+
+- 该模型使用 Wan 官方英文 wav2vec2 音频编码器，中文歌曲可输入，但口型质量
+  仍需用真实中文歌曲逐镜头验收。
+- 每次只处理 5–8 秒镜头；30–40 秒 MV 仍需分镜生成、逐镜口型重驱动和
+  服务端时间线统一母带。
+

@@ -264,18 +264,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -304,6 +292,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -311,7 +311,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T14:32:15.888471Z"
             },
             "referenceVideoBilling": false
@@ -419,18 +419,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -459,6 +447,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -468,7 +468,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T14:32:24.780533Z"
             },
             "referenceVideoBilling": false
@@ -576,18 +576,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -616,13 +604,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T06:26:27.14179Z"
             },
             "referenceVideoBilling": false
@@ -727,20 +727,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 2,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -770,6 +758,18 @@
                   "rate": null,
                   "sampleCount": 2,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -784,8 +784,8 @@
                 true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T16:03:26.825446Z"
             },
             "referenceVideoBilling": false
@@ -893,18 +893,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -933,6 +921,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -942,7 +942,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T15:25:21.353723Z"
             },
             "referenceVideoBilling": false
@@ -1040,18 +1040,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -1080,6 +1068,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -1089,7 +1089,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T14:16:03.545283Z"
             },
             "referenceVideoBilling": false
@@ -1197,18 +1197,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -1237,6 +1225,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -1244,7 +1244,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T14:37:52.292887Z"
             },
             "referenceVideoBilling": false
@@ -1662,18 +1662,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -1702,6 +1690,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -1717,7 +1717,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T15:47:30.062499Z"
             },
             "referenceVideoBilling": false
@@ -1871,18 +1871,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -1911,6 +1899,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -1924,7 +1924,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T09:52:40.389757Z"
             },
             "referenceVideoBilling": false
@@ -2078,18 +2078,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -2118,13 +2106,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T06:36:50.602594Z"
             },
             "referenceVideoBilling": false
@@ -2160,20 +2160,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 1,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -2203,6 +2191,18 @@
                   "rate": null,
                   "sampleCount": 1,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -2210,8 +2210,8 @@
                 true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T14:14:10.428681Z"
             },
             "referenceVideoBilling": false
@@ -2470,18 +2470,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -2510,13 +2498,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:27:14.296746Z"
             },
             "referenceVideoBilling": false
@@ -2636,18 +2636,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -2676,6 +2664,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -2683,7 +2683,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T14:44:47.053265Z"
             },
             "referenceVideoBilling": false
@@ -2803,18 +2803,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -2843,13 +2831,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:31:43.502209Z"
             },
             "referenceVideoBilling": false
@@ -3108,18 +3108,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -3148,6 +3136,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -3155,7 +3155,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T15:49:37.377589Z"
             },
             "referenceVideoBilling": false
@@ -3414,18 +3414,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -3454,6 +3442,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -3469,7 +3469,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T15:53:48.941524Z"
             },
             "referenceVideoBilling": false
@@ -3888,18 +3888,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -3928,6 +3916,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -3937,7 +3937,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T16:19:40.557822Z"
             },
             "referenceVideoBilling": false
@@ -4352,21 +4352,9 @@
             "priceLabel": "按渠道规格计费",
             "available": true,
             "availability": {
-              "rate24h": 0.45454545454545453,
-              "sampleCount24h": 11,
+              "rate24h": null,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -4396,6 +4384,18 @@
                   "rate": null,
                   "sampleCount": 6,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -4410,8 +4410,8 @@
                 true,
                 true
               ],
-              "dataState": "ready",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T13:26:50.809177Z"
             },
             "referenceVideoBilling": false
@@ -4450,18 +4450,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -4490,13 +4478,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:46:02.149385Z"
             },
             "referenceVideoBilling": false
@@ -4532,20 +4532,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 1,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -4575,14 +4563,26 @@
                   "rate": null,
                   "sampleCount": 1,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T13:31:08.409682Z"
             },
             "referenceVideoBilling": false
@@ -4841,18 +4841,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -4881,13 +4869,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:27:33.117715Z"
             },
             "referenceVideoBilling": false
@@ -5007,18 +5007,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -5047,13 +5035,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:43:53.567767Z"
             },
             "referenceVideoBilling": false
@@ -5173,18 +5173,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -5213,6 +5201,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -5220,7 +5220,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:47:03.375111Z"
             },
             "referenceVideoBilling": false
@@ -5479,18 +5479,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -5519,13 +5507,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:29:13.378257Z"
             },
             "referenceVideoBilling": false
@@ -5784,18 +5784,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -5824,13 +5812,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-25T10:29:03.929664Z"
             },
             "referenceVideoBilling": false
@@ -5937,18 +5937,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -5977,11 +5965,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -6100,18 +6100,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -6140,6 +6128,18 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -6150,7 +6150,7 @@
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T15:22:19.542112Z"
             },
             "referenceVideoBilling": false
@@ -6267,20 +6267,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 1,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -6310,6 +6298,18 @@
                   "rate": null,
                   "sampleCount": 1,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -6324,8 +6324,8 @@
                 true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T15:48:58.970662Z"
             },
             "referenceVideoBilling": false
@@ -6441,21 +6441,9 @@
             "priceLabel": "按渠道规格计费",
             "available": true,
             "availability": {
-              "rate24h": 0.07865168539325842,
-              "sampleCount24h": 89,
+              "rate24h": null,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -6485,6 +6473,18 @@
                   "rate": null,
                   "sampleCount": 7,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -6499,8 +6499,8 @@
                 true,
                 true
               ],
-              "dataState": "ready",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T14:58:57.093323Z"
             },
             "referenceVideoBilling": false
@@ -6620,18 +6620,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -6660,11 +6648,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -6748,18 +6748,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -6788,11 +6776,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -7204,18 +7204,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -7244,11 +7232,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -7660,18 +7660,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -7700,11 +7688,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -7823,18 +7823,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -7863,11 +7851,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -7986,18 +7986,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -8026,11 +8014,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -8137,18 +8137,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -8177,11 +8165,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -8288,18 +8288,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -8328,13 +8316,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T17:08:43.707823Z"
             },
             "referenceVideoBilling": false
@@ -8442,18 +8442,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -8480,13 +8468,28 @@
                 {
                   "day": "2026-11-28",
                   "rate": null,
+                  "sampleCount": 1,
+                  "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
                 }
               ],
-              "recentResults": [],
+              "recentResults": [
+                true
+              ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
+              "dataThrough": "2026-11-28T17:19:10.679349Z"
             },
             "referenceVideoBilling": false
           },
@@ -8583,18 +8586,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -8623,11 +8614,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           },
@@ -8746,18 +8749,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -8786,13 +8777,25 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true
               ],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-26T17:23:04.880443Z"
             },
             "referenceVideoBilling": false
@@ -8828,20 +8831,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 1,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -8869,16 +8860,30 @@
                 {
                   "day": "2026-11-28",
                   "rate": null,
-                  "sampleCount": 1,
+                  "sampleCount": 3,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
+                true,
+                true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
-              "dataThrough": "2026-11-28T13:56:08.185421Z"
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
+              "dataThrough": "2026-11-28T17:14:05.009991Z"
             },
             "referenceVideoBilling": false
           },
@@ -8913,20 +8918,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 3,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -8954,18 +8947,31 @@
                 {
                   "day": "2026-11-28",
                   "rate": null,
-                  "sampleCount": 3,
+                  "sampleCount": 4,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true,
                 true,
+                true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
-              "dataThrough": "2026-11-28T14:19:20.751419Z"
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
+              "dataThrough": "2026-11-28T17:15:55.399209Z"
             },
             "referenceVideoBilling": false
           },
@@ -9000,20 +9006,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 2,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -9041,17 +9035,30 @@
                 {
                   "day": "2026-11-28",
                   "rate": null,
-                  "sampleCount": 2,
+                  "sampleCount": 3,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true,
+                true,
                 true
               ],
-              "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
-              "dataThrough": "2026-11-28T14:21:16.437013Z"
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
+              "dataThrough": "2026-11-28T17:14:42.178561Z"
             },
             "referenceVideoBilling": false
           },
@@ -9147,20 +9154,8 @@
             "available": true,
             "availability": {
               "rate24h": null,
-              "sampleCount24h": 3,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -9188,18 +9183,183 @@
                 {
                   "day": "2026-11-28",
                   "rate": null,
-                  "sampleCount": 3,
+                  "sampleCount": 4,
                   "dataState": "insufficient"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
                 true,
                 false,
-                false
+                false,
+                true
+              ],
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
+              "dataThrough": "2026-11-28T17:30:37.53982Z"
+            },
+            "referenceVideoBilling": false
+          },
+          {
+            "id": "MODEL_000091",
+            "modelKey": "mv-lipsync-wan22-s2v",
+            "channelLabel": "Wan 2.2 S2V",
+            "tags": [
+              {
+                "text": "MV口型",
+                "color": "pink"
+              },
+              {
+                "text": "本地",
+                "color": "green"
+              }
+            ],
+            "description": "接收角色图、H3 表演视频和歌曲人声片段，保持身份与控制视频运动，重驱动中文唱歌口型。",
+            "displayName": "MV 唱歌口型重驱动（Wan 2.2 S2V）",
+            "sortOrder": 0,
+            "icon": "",
+            "capability": "video",
+            "protocol": "local-comfyui-video",
+            "capabilityConfig": {
+              "version": 1,
+              "video": {
+                "defaultOperation": "reference_to_video",
+                "defaultRatio": "9:16",
+                "defaultResolution": "480p",
+                "duration": {
+                  "default": 5,
+                  "max": 8,
+                  "min": 5,
+                  "selection": "range",
+                  "step": 1
+                },
+                "generateAudio": {
+                  "default": false,
+                  "supported": false
+                },
+                "operations": [
+                  "reference_to_video"
+                ],
+                "ratios": [
+                  "1:1",
+                  "2:3",
+                  "3:2",
+                  "3:4",
+                  "4:3",
+                  "9:16",
+                  "16:9",
+                  "21:9"
+                ],
+                "references": {
+                  "maxAudioBytes": 15728640,
+                  "maxAudioDurationSeconds": 15,
+                  "maxAudios": 1,
+                  "maxImageBytes": 31457280,
+                  "maxImages": 1,
+                  "maxVideoBytes": 209715200,
+                  "maxVideoDurationSeconds": 15,
+                  "maxVideos": 1,
+                  "minAudios": 1,
+                  "minImages": 1,
+                  "minVideos": 1,
+                  "promptMaxChars": 8000
+                },
+                "resolutions": [
+                  "480p"
+                ],
+                "watermark": {
+                  "default": false,
+                  "supported": false
+                }
+              }
+            },
+            "defaultOptions": {
+              "size": "9:16",
+              "videoSeconds": 5,
+              "vquality": "480p"
+            },
+            "priceTiers": [
+              {
+                "id": "PTIER_000096",
+                "resolution": "*",
+                "videoSeconds": 0,
+                "billingMode": "fixed_request",
+                "unitPriceMicrocredits": 0,
+                "inputTokenPriceMicrocredits": 0,
+                "outputTokenPriceMicrocredits": 0,
+                "cachedTokenPriceMicrocredits": 0,
+                "cacheWriteTokenPriceMicrocredits": 0,
+                "referenceVideoUnitPriceMicrocredits": 0,
+                "referenceVideoOutputTokenPriceMicrocredits": 0
+              }
+            ],
+            "pricingMode": "provider",
+            "priceLabel": "按渠道规格计费",
+            "available": true,
+            "availability": {
+              "rate24h": null,
+              "sampleCount24h": 1,
+              "trend7d": [
+                {
+                  "day": "2026-11-24",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-25",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-26",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-27",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-28",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 1,
+                  "dataState": "insufficient"
+                }
+              ],
+              "recentResults": [
+                true
               ],
               "dataState": "insufficient",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
-              "dataThrough": "2026-11-28T16:18:36.441465Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
+              "dataThrough": "2026-11-30T04:09:00.802873Z"
             },
             "referenceVideoBilling": false
           }
@@ -9275,21 +9435,9 @@
             "priceLabel": "按渠道规格计费",
             "available": true,
             "availability": {
-              "rate24h": 0.9929078014184397,
-              "sampleCount24h": 141,
+              "rate24h": null,
+              "sampleCount24h": 0,
               "trend7d": [
-                {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
                 {
                   "day": "2026-11-24",
                   "rate": null,
@@ -9319,6 +9467,18 @@
                   "rate": 0.9928057553956835,
                   "sampleCount": 139,
                   "dataState": "ready"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [
@@ -9333,8 +9493,8 @@
                 true,
                 true
               ],
-              "dataState": "ready",
-              "computedAt": "2026-11-28T16:19:58.324424823Z",
+              "dataState": "no_data",
+              "computedAt": "2026-11-30T04:22:47.745443158Z",
               "dataThrough": "2026-11-28T16:06:02.886037Z"
             },
             "referenceVideoBilling": false
@@ -9407,18 +9567,6 @@
               "sampleCount24h": 0,
               "trend7d": [
                 {
-                  "day": "2026-11-22",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
-                  "day": "2026-11-23",
-                  "rate": null,
-                  "sampleCount": 0,
-                  "dataState": "no_data"
-                },
-                {
                   "day": "2026-11-24",
                   "rate": null,
                   "sampleCount": 0,
@@ -9447,11 +9595,23 @@
                   "rate": null,
                   "sampleCount": 0,
                   "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-29",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
+                },
+                {
+                  "day": "2026-11-30",
+                  "rate": null,
+                  "sampleCount": 0,
+                  "dataState": "no_data"
                 }
               ],
               "recentResults": [],
               "dataState": "no_data",
-              "computedAt": "2026-11-28T16:19:58.324424823Z"
+              "computedAt": "2026-11-30T04:22:47.745443158Z"
             },
             "referenceVideoBilling": false
           }

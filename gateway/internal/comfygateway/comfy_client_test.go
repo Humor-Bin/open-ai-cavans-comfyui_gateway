@@ -226,7 +226,7 @@ func TestComfyClientCancelRunningTaskUsesTargetedInterrupt(t *testing.T) {
 				t.Fatalf("interrupt body = %#v", body)
 			}
 			interrupted = true
-			writeJSON(t, w, map[string]any{})
+			w.WriteHeader(http.StatusOK)
 		default:
 			t.Fatalf("request = %s %s", r.Method, r.URL.Path)
 		}

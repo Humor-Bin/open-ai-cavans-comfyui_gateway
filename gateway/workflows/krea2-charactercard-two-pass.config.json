@@ -1,6 +1,6 @@
 {
   "id": "krea2-charactercard-two-pass",
-  "title": "Krea2 角色单图文生图（eggs CharacterCard）",
+  "title": "Krea2 素人写真两阶段（eggs CharacterCard）",
   "capability": "image",
   "protocol": "local-comfyui-image",
   "operations": [

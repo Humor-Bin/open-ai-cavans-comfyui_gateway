@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -66,6 +67,290 @@ func TestGatewayBearerAuthentication(t *testing.T) {
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
 		t.Fatalf("authorized status = %d", response.StatusCode)
+	}
+}
+
+func TestAutoDLCompatCancelsOwnedTask(t *testing.T) {
+	registry, err := LoadRegistry([]string{filepath.Join("..", "..", "workflows")})
+	if err != nil {
+		t.Fatalf("LoadRegistry: %v", err)
+	}
+	var interrupted atomic.Bool
+	comfy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/queue":
+			writeJSON(t, w, map[string]any{
+				"queue_running": []any{},
+				"queue_pending": []any{[]any{1, "autodl-cancel-1", map[string]any{}, map[string]any{}}},
+			})
+		case r.Method == http.MethodPost && r.URL.Path == "/queue":
+			writeJSON(t, w, map[string]any{})
+		default:
+			t.Fatalf("unexpected ComfyUI request %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	defer comfy.Close()
+	server, err := NewServer(ServerOptions{
+		Registry: registry, Comfy: NewComfyClient(comfy.URL, comfy.Client()), ComfyBaseURL: comfy.URL,
+	})
+	if err != nil {
+		t.Fatalf("NewServer: %v", err)
+	}
+	server.tasks.Add(&storedTask{ID: "autodl-cancel-1", WorkflowID: "workflow", Status: "queued"})
+	gateway := httptest.NewServer(server.Handler())
+	defer gateway.Close()
+
+	request, _ := http.NewRequest(http.MethodDelete, gateway.URL+"/api/v1/comfyui/comfyui_workflow/result/autodl-cancel-1", nil)
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("DELETE: %v", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		data, _ := io.ReadAll(response.Body)
+		t.Fatalf("status = %d body=%s", response.StatusCode, data)
+	}
+	var payload struct {
+		Data struct {
+			Status string `json:"status"`
+		} `json:"data"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if payload.Data.Status != "cancelled" || interrupted.Load() {
+		t.Fatalf("payload = %#v interrupted = %v", payload, interrupted.Load())
+	}
+}
+
+func TestAutoDLCompatReturnsProgress(t *testing.T) {
+	comfy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/history/progress-1":
+			writeJSON(t, w, map[string]any{})
+		case r.Method == http.MethodGet && r.URL.Path == "/queue":
+			writeJSON(t, w, map[string]any{
+				"queue_running": []any{[]any{1, "progress-1", map[string]any{}, map[string]any{}}},
+				"queue_pending": []any{},
+			})
+		default:
+			t.Fatalf("unexpected ComfyUI request %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	defer comfy.Close()
+	server, err := NewServer(ServerOptions{
+		Registry: &Registry{workflows: map[string]*Workflow{}},
+		Comfy:    NewComfyClient(comfy.URL, comfy.Client()), ComfyBaseURL: comfy.URL,
+	})
+	if err != nil {
+		t.Fatalf("NewServer: %v", err)
+	}
+	server.tasks.Add(&storedTask{
+		ID: "progress-1", WorkflowID: "workflow", Status: "processing",
+		Progress: 40, ProgressText: "采样 8/20", NodeID: "42",
+	})
+	gateway := httptest.NewServer(server.Handler())
+	defer gateway.Close()
+
+	request, _ := http.NewRequest(http.MethodGet, gateway.URL+"/api/v1/comfyui/comfyui_workflow/result/progress-1", nil)
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("GET: %v", err)
+	}
+	defer response.Body.Close()
+	var payload struct {
+		Data struct {
+			Status       string `json:"status"`
+			Progress     int    `json:"progress"`
+			ProgressText string `json:"progress_text"`
+			NodeID       string `json:"node_id"`
+		} `json:"data"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if payload.Data.Status != "processing" || payload.Data.Progress != 40 || payload.Data.ProgressText != "采样 8/20" || payload.Data.NodeID != "42" {
+		t.Fatalf("payload = %#v", payload)
+	}
+}
+
+func TestMusicTasksCreateACEAndReturnAudio(t *testing.T) {
+	var submitted map[string]any
+	comfy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/prompt":
+			var body map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatalf("decode prompt: %v", err)
+			}
+			submitted, _ = body["prompt"].(map[string]any)
+			writeJSON(t, w, map[string]any{"prompt_id": "music-1"})
+		case "/history/music-1":
+			writeJSON(t, w, map[string]any{
+				"music-1": map[string]any{
+					"status": map[string]any{"status_str": "success", "completed": true},
+					"outputs": map[string]any{
+						"1": map[string]any{"audio": []any{
+							map[string]any{"filename": "song.mp3", "subfolder": "yingce", "type": "output", "format": "audio/mpeg"},
+						}},
+					},
+				},
+			})
+		default:
+			t.Fatalf("unexpected ComfyUI request %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	defer comfy.Close()
+	registry, err := LoadRegistry([]string{filepath.Join("..", "..", "workflows")})
+	if err != nil {
+		t.Fatalf("LoadRegistry: %v", err)
+	}
+	server, err := NewServer(ServerOptions{
+		Registry: registry, Comfy: NewComfyClient(comfy.URL, comfy.Client()), ComfyBaseURL: comfy.URL, APIToken: "music-token",
+	})
+	if err != nil {
+		t.Fatalf("NewServer: %v", err)
+	}
+	gateway := httptest.NewServer(server.Handler())
+	defer gateway.Close()
+
+	body := `{
+		"model":"ace-step-1.5-turbo",
+		"lyrics":"[Verse]\n灯火落在江面",
+		"tags":"Mandarin pop, warm female alto",
+		"voiceDescription":"低音区温暖、略带沙哑",
+		"durationSeconds":30,
+		"language":"zh",
+		"bpm":96,
+		"keyScale":"D major",
+		"seed":42
+	}`
+	request, _ := http.NewRequest(http.MethodPost, gateway.URL+"/v1/audio/music/tasks", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer music-token")
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusAccepted {
+		data, _ := io.ReadAll(response.Body)
+		t.Fatalf("create status=%d body=%s", response.StatusCode, data)
+	}
+	if submitted == nil {
+		t.Fatal("workflow was not submitted")
+	}
+	encode := submitted["7"].(map[string]any)["inputs"].(map[string]any)
+	if encode["lyrics"] != "[Verse]\n灯火落在江面" || encode["bpm"] != float64(96) || encode["language"] != "zh" || encode["duration"] != float64(30) {
+		t.Fatalf("ACE encode inputs = %#v", encode)
+	}
+	concat := submitted["12"].(map[string]any)["inputs"].(map[string]any)
+	if concat["delimiter"] != ", voice: " {
+		t.Fatalf("voice concat = %#v", concat)
+	}
+
+	request, _ = http.NewRequest(http.MethodGet, gateway.URL+"/v1/audio/music/tasks/music-1", nil)
+	request.Header.Set("Authorization", "Bearer music-token")
+	response, err = http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("poll: %v", err)
+	}
+	defer response.Body.Close()
+	var payload map[string]any
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		t.Fatalf("decode poll: %v", err)
+	}
+	if payload["status"] != "succeeded" || strings.TrimSpace(fmt.Sprint(payload["audio_url"])) == "" {
+		t.Fatalf("poll payload = %#v", payload)
+	}
+}
+
+func TestMusicTasksCreateACEReferenceVoice(t *testing.T) {
+	var uploaded bool
+	var submitted map[string]any
+	comfy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/upload/image":
+			uploaded = true
+			writeJSON(t, w, map[string]any{"name": "voice.wav", "subfolder": "yingce"})
+		case "/prompt":
+			var body map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatalf("decode prompt: %v", err)
+			}
+			submitted, _ = body["prompt"].(map[string]any)
+			writeJSON(t, w, map[string]any{"prompt_id": "music-ref-1"})
+		default:
+			t.Fatalf("unexpected ComfyUI request %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	defer comfy.Close()
+	registry, err := LoadRegistry([]string{filepath.Join("..", "..", "workflows")})
+	if err != nil {
+		t.Fatalf("LoadRegistry: %v", err)
+	}
+	server, err := NewServer(ServerOptions{
+		Registry: registry, Comfy: NewComfyClient(comfy.URL, comfy.Client()), ComfyBaseURL: comfy.URL, APIToken: "music-token",
+	})
+	if err != nil {
+		t.Fatalf("NewServer: %v", err)
+	}
+	gateway := httptest.NewServer(server.Handler())
+	defer gateway.Close()
+
+	body := `{
+		"model":"ace-step-1.5-turbo-voice-ref",
+		"lyrics":"line",
+		"tags":"cinematic pop",
+		"durationSeconds":30,
+		"referenceAudio":"data:audio/wav;base64,UklGRg=="
+	}`
+	request, _ := http.NewRequest(http.MethodPost, gateway.URL+"/v1/audio/music/tasks", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer music-token")
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusAccepted || !uploaded || submitted == nil {
+		data, _ := io.ReadAll(response.Body)
+		t.Fatalf("create status=%d uploaded=%v body=%s", response.StatusCode, uploaded, data)
+	}
+	audio := submitted["15"].(map[string]any)["inputs"].(map[string]any)["audio"]
+	if audio != "yingce/voice.wav" {
+		t.Fatalf("reference audio = %#v", audio)
+	}
+	if submitted["7"].(map[string]any)["inputs"].(map[string]any)["generate_audio_codes"] != false {
+		t.Fatal("ACE reference workflow must disable generated audio codes")
+	}
+}
+
+func TestMusicTasksRejectReferenceForMiniMax(t *testing.T) {
+	registry, err := LoadRegistry([]string{filepath.Join("..", "..", "workflows")})
+	if err != nil {
+		t.Fatalf("LoadRegistry: %v", err)
+	}
+	server, err := NewServer(ServerOptions{
+		Registry: registry, Comfy: NewComfyClient("http://127.0.0.1:1", http.DefaultClient), APIToken: "music-token",
+	})
+	if err != nil {
+		t.Fatalf("NewServer: %v", err)
+	}
+	gateway := httptest.NewServer(server.Handler())
+	defer gateway.Close()
+	body := `{"model":"minimax-music3","lyrics":"line","tags":"pop","referenceAudio":"data:audio/wav;base64,UklGRg=="}`
+	request, _ := http.NewRequest(http.MethodPost, gateway.URL+"/v1/audio/music/tasks", strings.NewReader(body))
+	request.Header.Set("Authorization", "Bearer music-token")
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusBadRequest {
+		data, _ := io.ReadAll(response.Body)
+		t.Fatalf("status=%d body=%s", response.StatusCode, data)
 	}
 }
 

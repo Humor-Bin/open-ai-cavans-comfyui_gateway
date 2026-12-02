@@ -1,0 +1,72 @@
+{
+  "title": "MiniMax Music 3 完整歌曲（文本音色）",
+  "capability": "audio",
+  "operations": ["text_to_music"],
+  "pool": "audio",
+  "catalog_status": "production",
+  "fields": [
+    {
+      "id": "lyrics",
+      "source": "lyrics",
+      "node": "7",
+      "input": "lyrics",
+      "name": "歌词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "tags",
+      "source": "tags",
+      "node": "10",
+      "input": "value",
+      "name": "风格标签",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "voice_description",
+      "source": "voice_description",
+      "node": "11",
+      "input": "value",
+      "name": "文本音色描述",
+      "type": "textarea"
+    },
+    {
+      "id": "duration",
+      "source": "duration",
+      "node": "7",
+      "input": "max_duration",
+      "name": "歌曲最大时长秒",
+      "type": "number",
+      "default": 60,
+      "min": 5,
+      "max": 300,
+      "step": 1
+    },
+    {
+      "id": "latent_duration",
+      "source": "duration",
+      "node": "4",
+      "input": "seconds",
+      "name": "Latent 时长",
+      "type": "number"
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "7",
+      "input": "seed",
+      "name": "种子",
+      "type": "integer",
+      "random_enabled": true
+    },
+    {
+      "id": "sampler_seed",
+      "source": "seed",
+      "node": "3",
+      "input": "seed",
+      "name": "采样种子",
+      "type": "integer"
+    }
+  ]
+}

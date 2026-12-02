@@ -278,6 +278,77 @@ func TestBindWritesAudioVoiceControls(t *testing.T) {
 	}
 }
 
+func TestBindWritesMusicControlsAndReferenceAudio(t *testing.T) {
+	dir := t.TempDir()
+	writeTestFile(t, filepath.Join(dir, "music.json"), `{
+		"10": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": ""}},
+		"11": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": ""}},
+		"12": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": ""}},
+		"13": {"class_type": "PrimitiveInt", "inputs": {"value": 120}},
+		"14": {"class_type": "PrimitiveString", "inputs": {"value": "E minor"}},
+		"15": {"class_type": "PrimitiveFloat", "inputs": {"value": 120}},
+		"16": {"class_type": "LoadAudio", "inputs": {"audio": ""}},
+		"99": {"class_type": "SaveAudio", "inputs": {"audio": ["10", 0]}}
+	}`)
+	writeTestFile(t, filepath.Join(dir, "music.config.json"), `{
+		"title": "歌曲测试",
+		"capability": "audio",
+		"operations": ["text_to_music", "music_with_reference_voice"],
+		"fields": [
+			{"id":"lyrics","source":"lyrics","node":"10","input":"value","required":true},
+			{"id":"tags","source":"tags","node":"11","input":"value","required":true},
+			{"id":"voice_description","source":"voice_description","node":"12","input":"value"},
+			{"id":"bpm","source":"bpm","node":"13","input":"value","type":"integer"},
+			{"id":"keyscale","source":"keyscale","node":"14","input":"value"},
+			{"id":"duration","source":"duration","node":"15","input":"value"},
+			{"id":"reference_audio","source":"audio","role":"reference_audio","node":"16","input":"audio","required":true}
+		]
+	}`)
+	registry, err := LoadRegistry([]string{dir})
+	if err != nil {
+		t.Fatalf("LoadRegistry: %v", err)
+	}
+	workflow, err := registry.Get("music")
+	if err != nil {
+		t.Fatal(err)
+	}
+	duration := 30.0
+	bpm := int64(96)
+	graph, err := Bind(workflow, BindValues{
+		Lyrics:           "[Verse]\n灯火落在江面",
+		Tags:             "Mandarin pop, warm female alto",
+		VoiceDescription: "低音区温暖、略带沙哑的年轻女声",
+		BPM:              &bpm,
+		KeyScale:         "D major",
+		Duration:         &duration,
+		Audios:           []MediaValue{{Name: "voice.wav", Role: "reference_audio"}},
+	})
+	if err != nil {
+		t.Fatalf("Bind: %v", err)
+	}
+	if got := graphInputString(t, graph, "10", "value"); got != "[Verse]\n灯火落在江面" {
+		t.Fatalf("lyrics = %q", got)
+	}
+	if got := graphInputString(t, graph, "11", "value"); got != "Mandarin pop, warm female alto" {
+		t.Fatalf("tags = %q", got)
+	}
+	if got := graphInputString(t, graph, "12", "value"); got != "低音区温暖、略带沙哑的年轻女声" {
+		t.Fatalf("voice description = %q", got)
+	}
+	if got := graphInputNumber(t, graph, "13", "value"); got != "96" {
+		t.Fatalf("bpm = %q", got)
+	}
+	if got := graphInputString(t, graph, "14", "value"); got != "D major" {
+		t.Fatalf("keyscale = %q", got)
+	}
+	if got := graphInputNumber(t, graph, "15", "value"); got != "30" {
+		t.Fatalf("duration = %q", got)
+	}
+	if got := graphInputString(t, graph, "16", "audio"); got != "voice.wav" {
+		t.Fatalf("reference audio = %q", got)
+	}
+}
+
 func loadBindTestWorkflow(t *testing.T) *Workflow {
 	t.Helper()
 	dir := t.TempDir()

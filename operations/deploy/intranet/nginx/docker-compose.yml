@@ -1,0 +1,16 @@
+name: open-ai-canvas-edge
+
+services:
+  edge:
+    image: open-ai-canvas-web:server-v1872
+    container_name: open-ai-canvas-edge
+    network_mode: host
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ./open-ai-canvas-edge.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

@@ -11,6 +11,7 @@
 | `h3-r2v-cinematic` | `ManualSigmas` 10 个采样区间；REF2V Turbo 4-step LoRA 1.0 | `Original_01` 为同一组 10 区间；REF2V Turbo 8-step 768p LoRA 0.75 | sigma 区间一致；基础/加速 LoRA 档位不同 |
 | `h3-r2v-cinematic-upscaled` | 先完成上述 10 区间采样，再做 latent 2x | `Original_01` + 后处理 | sigma 区间一致；放大阶段不增加采样步 |
 | `h3-r2v-audio-cinematic-upscaled` | 音频档 10 区间采样、电影感 LoRA，再做 video latent 2x | `Original_01` 画质后处理 + H3 REF2VA 音频条件 | 音轨在放大前解码；基础模型为 REF2VA |
+| `h3-r2v-audio-cinematic-upscaled-source-audio` | 与上一行相同，但最终视频音轨使用 `LoadAudio` 源片段 | 电影级图像质量 + 源歌曲保留 | 不使用 H3 生成音轨 |
 | `qwen-image-21-t2i-25step` | 25 步，CFG 1 | `Original_03_Qwen21_T2I` 25 步，CFG 1 | 一致 |
 | `krea2-charactercard-two-pass` | 主采样 10 步 + 细化 5 步，共 15 次采样 | `Krea2_CharacterCard` 10 + 5 | 一致 |
 | `image-upscale-omnisr` | 无扩散采样 | 无 | 纯模型放大 |
@@ -56,6 +57,8 @@
 | `h3-r2v-cinematic` | 10 | REF2V Turbo 4-step 1.0 + 电影感 LoRA 1.0；`ManualSigmas` | sigma 对齐 eggs；加速 LoRA 不同 |
 | `h3-r2v-cinematic-upscaled` | 10 | 同上，之后 latent 2x | sigma 对齐 eggs；加速 LoRA 不同 |
 | `h3-r2v-audio-cinematic-upscaled` | 10 | REF2VA + REF2V Turbo + 电影感 LoRA 1.0；之后 video latent 2x | 音轨从放大前 samples 单独解码 |
+| `h3-r2v-audio-cinematic-upscaled-source-audio` | 10 | 同上；CreateVideo 直接使用源音频节点 | 源音频驱动口型并原样封装 |
+| `mv-lipsync-wan22-s2v` | 20 | CFG 5，`uni_pc`，Wan 2.2 S2V | 角色图 + H3 控制视频 + 音频；16 fps，5–8 秒 |
 | `wan21-t2v` | 30 | CFG 6，`uni_pc` | Wan 2.1 |
 | `wan21-i2v` | 20 | CFG 6，`uni_pc` | Wan 2.1 |
 | `wan22-t2v` | 4 | 高噪声 2 + 低噪声 2 | 两个 4-step LoRA 分阶段 |
