@@ -1,0 +1,113 @@
+{
+  "id": "h3-first-frame-audio-cinematic-tail-chain",
+  "title": "MiniMax H3 首帧原声电影级尾帧链",
+  "capability": "video",
+  "protocol": "local-comfyui-video",
+  "operations": [
+    "image_to_video"
+  ],
+  "pool": "h3-video",
+  "catalog_status": "candidate",
+  "fields": [
+    {
+      "id": "prompt",
+      "source": "prompt",
+      "node": "138",
+      "input": "value",
+      "name": "导演提示词",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "first_frame",
+      "source": "image",
+      "role": "first_frame",
+      "order": 0,
+      "node": "300",
+      "input": "image",
+      "name": "当前镜首帧",
+      "type": "image",
+      "required": true
+    },
+    {
+      "id": "reference_audio",
+      "source": "audio",
+      "role": "reference_audio",
+      "order": 0,
+      "node": "152",
+      "input": "audio",
+      "name": "当前镜歌曲片段",
+      "type": "audio",
+      "required": true
+    },
+    {
+      "id": "aspect_ratio",
+      "source": "aspect_ratio",
+      "node": "115",
+      "input": "aspect_ratio",
+      "name": "画面比例",
+      "type": "select",
+      "default": "9:16 (Portrait Widescreen)",
+      "options": [
+        "1:1 (Square)",
+        "2:3 (Portrait Photo)",
+        "3:2 (Photo)",
+        "3:4 (Portrait Standard)",
+        "4:3 (Standard)",
+        "9:16 (Portrait Widescreen)",
+        "16:9 (Widescreen)",
+        "21:9 (Ultrawide)"
+      ]
+    },
+    {
+      "id": "resolution",
+      "source": "resolution",
+      "node": "115",
+      "input": "megapixels",
+      "name": "清晰度",
+      "type": "select",
+      "default": "480p",
+      "options": [
+        "480p",
+        "720p",
+        "1080p"
+      ]
+    },
+    {
+      "id": "duration",
+      "source": "duration",
+      "node": "132",
+      "input": "value",
+      "name": "时长（秒）",
+      "type": "number",
+      "default": 5,
+      "min": 5,
+      "max": 15,
+      "step": 1
+    },
+    {
+      "id": "fps",
+      "source": "fps",
+      "node": "130",
+      "input": "fps",
+      "name": "帧率",
+      "type": "number",
+      "default": 24,
+      "min": 24,
+      "max": 24,
+      "step": 1
+    },
+    {
+      "id": "seed",
+      "source": "seed",
+      "node": "129",
+      "input": "noise_seed",
+      "name": "种子",
+      "type": "integer",
+      "min": 0,
+      "max": 9007199254740991,
+      "step": 1,
+      "random_enabled": true
+    }
+  ]
+}

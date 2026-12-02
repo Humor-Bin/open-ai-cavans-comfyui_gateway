@@ -73,6 +73,7 @@
 | `h3-r2v-cinematic-upscaled` | candidate | 视频 | Latent 2x 真实成功 |
 | `h3-r2v-audio-cinematic-upscaled` | candidate | 视频/音色/电影感 | 1 图、9 图与平台 E2E 均真实成功 |
 | `h3-r2v-audio-cinematic-upscaled-source-audio` | candidate | 视频/音色/电影感/原声保留 | 源音频既驱动 H3，也作为最终音轨；待 GPU 验收 |
+| `h3-first-frame-audio-cinematic-tail-chain` | candidate | 视频/首帧/歌曲原声/电影感/尾帧链 | 当前镜首帧 + 当前镜音频；待画布与 GPU 验收 |
 | `h3-t2v-quality20` | candidate | 视频 | 20 步基础模型 |
 | `h3-i2v-quality20` | candidate | 视频 | 20 步基础模型 |
 | `h3-i2v-first-last-quality20` | candidate | 视频 | 20 步基础模型 |
@@ -91,10 +92,15 @@
 
 `h3-r2v-multimodal` 已使用图片、视频和音频三参考完成真实生成，输出 480×864、24 fps、5.167 秒、H.264+AAC。`h3-r2v` 系列已支持最多 9 张参考图，可选图片节点会按实际输入裁剪。`h3-r2v-audio` 首轮平台任务输出 10.125 秒，最终扩展验收输出 5.167 秒，均为 24 fps、H.264+AAC；有声音样本时仍可绑定参考音色。`h3-r2v-audio-cinematic-upscaled` 在放大前单独解码音频，视频经电影感 LoRA 与 latent 2x 后重新封装，已输出 1728×960、24 fps、5.167 秒、H.264+AAC。
 
-候选目录现有 18 个工作流，Gateway 总计 47 个，全部通过 `/v1/catalog` 节点和模型
+候选目录现有 19 个工作流，Gateway 总计 48 个，全部通过 `/v1/catalog` 节点和模型
 预检。`h3-t2v-hq` 已验证 1920×1088、24 fps、5.167 秒、H.264+AAC；
 `h3-i2v-hq` 和 `h3-r2v-cinematic` 验证 720p；`h3-r2v-cinematic-upscaled`
 在 480p 输入下经 latent 2x 输出 1728×960。
+
+`h3-first-frame-audio-cinematic-tail-chain` 是单镜工作流。它只接收当前镜首帧和
+当前镜歌曲片段，不连接固定尾帧；画布提取本镜真实尾帧后作为下一镜首帧，形成
+尾帧链。H3 使用当前镜音频驱动唱演，最终 `CreateVideo` 仍封装同一源音频，
+避免生成音轨替换歌曲音色。
 
 `video-frame-interpolation-2x` 使用 eggs 官方 FILM 模板：
 

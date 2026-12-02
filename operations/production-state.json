@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T04:18:05Z",
+  "generatedAt": "2026-12-02T07:26:45Z",
   "schema": 111,
   "platform": {
     "backendImage": "open-ai-canvas-backend:server-v1872",
@@ -10,8 +10,8 @@
   },
   "gateway": {
     "binarySha256": "7aadd3c7deb5721ecfe43303945e2df3da785a86535d8337885f2048f61004b5",
-    "workflows": 46,
-    "compatible": 46
+    "workflows": 48,
+    "compatible": 48
   },
   "plugin": {
     "id": "yingce-comfyui-gateway",
@@ -20,11 +20,31 @@
     "sha256": "d5e25b97d7ef4733bfa335fbcc0999a9b295ed169286b3491839f83f80c57c66"
   },
   "catalog": {
-    "mediaModels": 45,
+    "mediaModels": 47,
     "images": 15,
-    "videos": 24,
+    "videos": 26,
     "audios": 6,
     "unavailable": 0
+  },
+  "firstFrameAudioCinematicTailChain": {
+    "status": "deployed-awaiting-manual-acceptance",
+    "modelId": "MODEL_000098",
+    "modelKey": "h3-first-frame-audio-cinematic-tail-chain",
+    "workflowId": "h3-first-frame-audio-cinematic-tail-chain",
+    "operation": "image_to_video",
+    "images": {
+      "min": 1,
+      "max": 1,
+      "role": "first_frame"
+    },
+    "audios": {
+      "min": 1,
+      "max": 1,
+      "role": "reference_audio"
+    },
+    "gatewayCompatible": true,
+    "contractTest": "pass",
+    "realGeneration": "not-run"
   },
   "audioCinematicAcceptance": {
     "modelId": "MODEL_000090",
@@ -91,8 +111,8 @@
     "agentImageSha256": "sha256:6f3cf132ddf2188be6872d25d653b5fcb8e350fc818148534b134ae8eb0f515d",
     "gatewayImage": "open-ai-canvas-comfyui-gateway:audio-cinematic-20261129",
     "gatewayImageSha256": "sha256:77977df101c40b8c4bedeb5fb2c37609d7db059f06ae847793fd728111af843e",
-    "gatewayWorkflows": 46,
-    "mediaModels": 45,
+    "gatewayWorkflows": 48,
+    "mediaModels": 47,
     "audioCinematicModelId": "MODEL_000090",
     "mvLipSyncModelId": "MODEL_000091",
     "pluginVersion": "1.0.2",

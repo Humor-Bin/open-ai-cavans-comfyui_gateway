@@ -280,6 +280,44 @@ func TestRepositoryAudioCinematicWorkflowPreservesAudioBeforeUpscale(t *testing.
 	}
 }
 
+func TestRepositoryFirstFrameAudioCinematicTailChainBindsCurrentShot(t *testing.T) {
+	dir := filepath.Join("..", "..", "workflows")
+	registry, err := LoadRegistry([]string{dir})
+	if err != nil {
+		t.Fatalf("LoadRegistry(%s): %v", dir, err)
+	}
+	workflow, err := registry.Get("h3-first-frame-audio-cinematic-tail-chain")
+	if err != nil {
+		t.Fatal(err)
+	}
+	graph, err := Bind(workflow, BindValues{
+		Prompt: "同一人物在雨夜街头近景演唱，镜头缓慢推进",
+		Images: []MediaValue{{Name: "shot-first-frame.png", Role: "first_frame", Order: 0}},
+		Audios: []MediaValue{{Name: "shot-audio.wav", Role: "reference_audio", Order: 0}},
+	})
+	if err != nil {
+		t.Fatalf("Bind: %v", err)
+	}
+	imageToVideo := mustGraphNode(t, graph, "136")["inputs"].(map[string]any)
+	if got := graphLinkNode(imageToVideo["first_frame"]); got != "300" {
+		t.Fatalf("first_frame node = %q, want 300", got)
+	}
+	if _, exists := imageToVideo["last_frame"]; exists {
+		t.Fatal("tail-chain workflow must not bind a fixed last frame")
+	}
+	guide := mustGraphNode(t, graph, "150")["inputs"].(map[string]any)
+	if got := graphLinkNode(guide["positive"]); got != "136" {
+		t.Fatalf("guide positive node = %q, want 136", got)
+	}
+	if got := graphLinkNode(guide["audio"]); got != "152" {
+		t.Fatalf("guide audio node = %q, want 152", got)
+	}
+	createVideo := mustGraphNode(t, graph, "130")["inputs"].(map[string]any)
+	if got := graphLinkNode(createVideo["audio"]); got != "152" {
+		t.Fatalf("final source audio node = %q, want 152", got)
+	}
+}
+
 func TestRepositoryCandidateH3WorkflowsBind720pAnd1080p(t *testing.T) {
 	dir := filepath.Join("..", "..", "workflows")
 	registry, err := LoadRegistry([]string{dir})
