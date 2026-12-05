@@ -1,6 +1,6 @@
 # H3 全曲音频脊柱多镜 MV
 
-该候选工作流把 30–40 秒歌曲作为一个完整音频脊柱传给
+该候选工作流把 29–40 秒歌曲作为一个完整音频脊柱传给
 `H3MultishotMemorySampler`。采样节点按五个镜头的提示词循环生成，
 每个镜头从歌曲对应时间位置取得锁定音频，最终 `CreateVideo` 再使用
 同一段原始歌曲，避免模型解码音轨替换音色。
@@ -15,7 +15,7 @@
 | Gateway workflow | `h3-mv-audio-spine-multishot` |
 | 操作 | `reference_to_video` |
 | 参考图 | 恰好 2 张 |
-| 歌曲音频 | 恰好 1 段，30–40 秒 |
+| 歌曲音频 | 恰好 1 段，29–40 秒 |
 | 输出 | 24 fps、原始歌曲音轨、H3 latent x2 |
 
 ## 外部节点依赖
@@ -50,7 +50,7 @@ MiniMax H3 REF2VA
   + 10 区间 ManualSigmas
   + H3MultishotMemorySampler
       continuity = cut
-      guide_audio = 30–40 秒原始歌曲
+      guide_audio = 29–40 秒原始歌曲
       reference_images = 角色身份参考图
       reference_video = 场景图转换的 2 秒静态参考
       shot_count = 5
@@ -79,7 +79,7 @@ MiniMax H3 REF2VA
 
 - 两张参考图按 `reference_image` 顺序提交：第一张作为角色身份参考，第二张作为
   渡口/空间场景参考，并转换为 2 秒静态视频参考；不提供逐镜独立场景图槽位。
-- 35 秒请求会在内部生成略多于 35 秒的帧，再裁到 24 fps 下最接近的精确长度；
+- 29 秒请求会在内部生成略多于 29 秒的帧，再裁到 24 fps 下的精确长度；
   最终音轨也裁到同一时长。
 - `continuity=cut` 允许正常切镜，不依赖 Motion Context。
 - 真实口型、接缝、角色一致性、显存和耗时仍需画布手工生成验收。

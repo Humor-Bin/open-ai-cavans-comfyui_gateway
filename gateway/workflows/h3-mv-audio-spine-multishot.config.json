@@ -91,8 +91,8 @@
       "input": "value",
       "name": "MV 时长（秒）",
       "type": "number",
-      "default": 35.0,
-      "min": 30,
+      "default": 29.0,
+      "min": 29,
       "max": 40,
       "step": 1
     },

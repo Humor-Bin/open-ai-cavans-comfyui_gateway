@@ -63,7 +63,7 @@ def main():
     assert fields["reference_image_1"]["order"] == 0
     assert fields["reference_image_2"]["order"] == 1
     assert fields["reference_audio"]["required"] is True
-    assert fields["duration"]["min"] == 30
+    assert fields["duration"]["min"] == 29
     assert fields["duration"]["max"] == 40
 
     print("MV audio-spine multishot contract: PASS")
