@@ -23,7 +23,8 @@ def main():
     inputs = sampler["inputs"]
     assert inputs["continuity"] == "cut"
     assert inputs["guide_audio"] == ["131", 0]
-    assert inputs["reference_images"] == ["122", 0]
+    assert inputs["reference_images"] == ["120", 0]
+    assert inputs["reference_video"] == ["122", 0]
     assert inputs["shot_count"] == ["115", 0]
     assert inputs["frames_per_shot"] == ["112", 1]
     assert inputs["upscale_model_name"] == "(H3 latent x2)"
@@ -40,9 +41,9 @@ def main():
     assert any("ref2v_turbo_4step" in name for name in loras)
     assert any("电影感H3" in name for name in loras)
 
-    image_batch = node_by_class(workflow, "ImageBatch")
-    assert image_batch["inputs"]["image1"] == ["120", 0]
-    assert image_batch["inputs"]["image2"] == ["121", 0]
+    scene_reference = node_by_class(workflow, "RepeatImageBatch")
+    assert scene_reference["inputs"]["image"] == ["121", 0]
+    assert scene_reference["inputs"]["amount"] == 49
 
     trim_audio = node_by_class(workflow, "TrimAudioDuration")
     assert trim_audio["inputs"]["audio"] == ["130", 0]

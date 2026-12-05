@@ -127,9 +127,9 @@ def main():
             "_meta": {"title": "角色/场景参考图 2", "cnr_id": "comfy-core"},
         },
         "122": {
-            "inputs": {"image1": ["120", 0], "image2": ["121", 0]},
-            "class_type": "ImageBatch",
-            "_meta": {"title": "合并两张参考图", "cnr_id": "comfy-core"},
+            "inputs": {"image": ["121", 0], "amount": 49},
+            "class_type": "RepeatImageBatch",
+            "_meta": {"title": "场景图转 2 秒静态参考", "cnr_id": "comfy-core"},
         },
         "130": {
             "inputs": {"audio": ""},
@@ -169,7 +169,8 @@ def main():
                 "memory_frames": 0,
                 "anchor_frames": 1,
                 "guide_audio": ["131", 0],
-                "reference_images": ["122", 0],
+                "reference_images": ["120", 0],
+                "reference_video": ["122", 0],
                 "sampler_name": "er_sde",
                 "scheduler": "beta",
                 "bank_pinned": 1,

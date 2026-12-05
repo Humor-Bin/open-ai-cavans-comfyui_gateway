@@ -352,8 +352,11 @@ func TestRepositoryMVAudioSpineMultishotBindsSongAndReferences(t *testing.T) {
 	if got := graphLinkNode(sampler["guide_audio"]); got != "131" {
 		t.Fatalf("guide audio node = %q, want 131", got)
 	}
-	if got := graphLinkNode(sampler["reference_images"]); got != "122" {
-		t.Fatalf("reference image batch node = %q, want 122", got)
+	if got := graphLinkNode(sampler["reference_images"]); got != "120" {
+		t.Fatalf("character reference node = %q, want 120", got)
+	}
+	if got := graphLinkNode(sampler["reference_video"]); got != "122" {
+		t.Fatalf("scene reference node = %q, want 122", got)
 	}
 	createVideo := mustGraphNode(t, graph, "140")["inputs"].(map[string]any)
 	if got := graphLinkNode(createVideo["audio"]); got != "131" {

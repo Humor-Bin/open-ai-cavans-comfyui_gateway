@@ -174,18 +174,15 @@
   },
   "122": {
     "inputs": {
-      "image1": [
-        "120",
-        0
-      ],
-      "image2": [
+      "image": [
         "121",
         0
-      ]
+      ],
+      "amount": 49
     },
-    "class_type": "ImageBatch",
+    "class_type": "RepeatImageBatch",
     "_meta": {
-      "title": "合并两张参考图",
+      "title": "场景图转 2 秒静态参考",
       "cnr_id": "comfy-core"
     }
   },
@@ -278,6 +275,10 @@
         0
       ],
       "reference_images": [
+        "120",
+        0
+      ],
+      "reference_video": [
         "122",
         0
       ],
