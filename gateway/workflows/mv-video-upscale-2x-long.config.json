@@ -1,0 +1,23 @@
+{
+  "id": "mv-video-upscale-2x-long",
+  "title": "视频处理｜长视频分块超分 2x",
+  "capability": "video",
+  "protocol": "local-comfyui-video",
+  "operations": [
+    "video_to_video"
+  ],
+  "pool": "video",
+  "catalog_status": "candidate",
+  "fields": [
+    {
+      "id": "video",
+      "source": "video",
+      "role": "reference_video",
+      "node": "1",
+      "input": "file",
+      "name": "源视频（最长40秒）",
+      "type": "video",
+      "required": true
+    }
+  ]
+}

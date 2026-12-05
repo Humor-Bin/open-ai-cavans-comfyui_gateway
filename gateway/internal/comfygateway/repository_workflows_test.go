@@ -240,6 +240,44 @@ func TestRepositoryFrameInterpolationWorkflowUsesFloatFPSOutput(t *testing.T) {
 	}
 }
 
+func TestRepositoryLongVideoPostprocessWorkflowsBindOneSourceVideo(t *testing.T) {
+	dir := filepath.Join("..", "..", "workflows")
+	registry, err := LoadRegistry([]string{dir})
+	if err != nil {
+		t.Fatalf("LoadRegistry(%s): %v", dir, err)
+	}
+	for _, workflowID := range []string{
+		"mv-video-interpolate-2x-long",
+		"mv-video-upscale-2x-long",
+		"mv-video-enhance-2x-long",
+	} {
+		t.Run(workflowID, func(t *testing.T) {
+			workflow, err := registry.Get(workflowID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			graph, err := Bind(workflow, BindValues{
+				Videos: []MediaValue{{Name: "mv-29s.mp4", Role: "reference_video", Order: 0}},
+			})
+			if err != nil {
+				t.Fatalf("Bind: %v", err)
+			}
+			loadVideo := mustGraphNode(t, graph, "1")["inputs"].(map[string]any)
+			if loadVideo["file"] != "mv-29s.mp4" {
+				t.Fatalf("LoadVideo.file = %#v", loadVideo["file"])
+			}
+			processor := mustGraphNode(t, graph, "2")
+			if processor["class_type"] != "MVLongVideoPostprocess" {
+				t.Fatalf("processor = %#v", processor["class_type"])
+			}
+			saveVideo := mustGraphNode(t, graph, "3")["inputs"].(map[string]any)
+			if got := graphLinkNode(saveVideo["video"]); got != "2" {
+				t.Fatalf("SaveVideo.video = %q, want 2", got)
+			}
+		})
+	}
+}
+
 func TestRepositoryAudioCinematicWorkflowPreservesAudioBeforeUpscale(t *testing.T) {
 	dir := filepath.Join("..", "..", "workflows")
 	registry, err := LoadRegistry([]string{dir})

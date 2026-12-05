@@ -1,0 +1,49 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": ""
+    },
+    "_meta": {
+      "title": "源视频",
+      "cnr_id": "comfy-core"
+    }
+  },
+  "2": {
+    "class_type": "MVLongVideoPostprocess",
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "mode": "interpolate_upscale_2x",
+      "interp_model_name": "film_net_fp16.safetensors",
+      "upscale_model_name": "OmniSR_X4_DIV2K.safetensors",
+      "chunk_frames": 120,
+      "overlap_frames": 2,
+      "target_scale": 2.0,
+      "crf": 18
+    },
+    "_meta": {
+      "title": "视频处理｜长视频分块补帧+超分 2x",
+      "cnr_id": "mv-long-video-postprocess"
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "yingce/mv-video-enhance-2x-long",
+      "format": "auto",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存处理结果",
+      "cnr_id": "comfy-core"
+    }
+  }
+}
