@@ -318,6 +318,52 @@ func TestRepositoryFirstFrameAudioCinematicTailChainBindsCurrentShot(t *testing.
 	}
 }
 
+func TestRepositoryMVAudioSpineMultishotBindsSongAndReferences(t *testing.T) {
+	dir := filepath.Join("..", "..", "workflows")
+	registry, err := LoadRegistry([]string{dir})
+	if err != nil {
+		t.Fatalf("LoadRegistry(%s): %v", dir, err)
+	}
+	workflow, err := registry.Get("h3-mv-audio-spine-multishot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	graph, err := Bind(workflow, BindValues{
+		Prompt: "镜头1人物演唱---镜头2侧面推进---镜头3转身---镜头4近景---镜头5拉远",
+		Images: []MediaValue{
+			{Name: "hero-close.png", Role: "reference_image", Order: 0},
+			{Name: "hero-scene.png", Role: "reference_image", Order: 1},
+		},
+		Audios:   []MediaValue{{Name: "song-35s.wav", Role: "reference_audio", Order: 0}},
+		Duration: floatPointer(35),
+	})
+	if err != nil {
+		t.Fatalf("Bind: %v", err)
+	}
+	referenceOne := mustGraphNode(t, graph, "120")["inputs"].(map[string]any)
+	if referenceOne["image"] != "hero-close.png" {
+		t.Fatalf("reference 1 = %#v", referenceOne["image"])
+	}
+	referenceTwo := mustGraphNode(t, graph, "121")["inputs"].(map[string]any)
+	if referenceTwo["image"] != "hero-scene.png" {
+		t.Fatalf("reference 2 = %#v", referenceTwo["image"])
+	}
+	sampler := mustGraphNode(t, graph, "133")["inputs"].(map[string]any)
+	if got := graphLinkNode(sampler["guide_audio"]); got != "131" {
+		t.Fatalf("guide audio node = %q, want 131", got)
+	}
+	if got := graphLinkNode(sampler["reference_images"]); got != "122" {
+		t.Fatalf("reference image batch node = %q, want 122", got)
+	}
+	createVideo := mustGraphNode(t, graph, "140")["inputs"].(map[string]any)
+	if got := graphLinkNode(createVideo["audio"]); got != "131" {
+		t.Fatalf("final source audio node = %q, want 131", got)
+	}
+	if got := graphLinkNode(createVideo["images"]); got != "134" {
+		t.Fatalf("trimmed frame node = %q, want 134", got)
+	}
+}
+
 func TestRepositoryCandidateH3WorkflowsBind720pAnd1080p(t *testing.T) {
 	dir := filepath.Join("..", "..", "workflows")
 	registry, err := LoadRegistry([]string{dir})
